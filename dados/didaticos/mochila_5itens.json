@@ -1,0 +1,27 @@
+{
+  "descricao": "Mochila 0-1 com 5 itens.",
+  "origem": "Criada para o curso (exemplo didático).",
+  "topicos": [
+    "T14",
+    "T15"
+  ],
+  "unidades": {
+    "peso": "kg",
+    "valor": "unidades monetárias"
+  },
+  "capacidade": 15,
+  "pesos": [
+    7,
+    5,
+    4,
+    3,
+    6
+  ],
+  "valores": [
+    28,
+    20,
+    15,
+    9,
+    21
+  ]
+}

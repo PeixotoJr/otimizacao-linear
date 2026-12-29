@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simplex revisado — Laboratórios de Otimização Linear</title>
+<meta name="description" content="x̂_B, λ, custos relativos, direção simplex e passo em cada iteração, com o caminho sobre a região.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../css/base.css">
+<link rel="stylesheet" href="../../css/lab.css">
+<script defer src="../../assets/vendor/katex/katex.min.js"></script>
+<script type="module" src="../../js/ui/pagina.js"></script>
+<script type="module" src="lab.js"></script>
+</head>
+<body>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+<header class="topo">
+ <div class="topo__barra">
+  <a class="topo__marca" href="../../index.html">Laboratórios <small>Otimização Linear · UNIFOR</small></a>
+  <button class="topo__menu" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+  <nav id="menu" aria-label="Navegação">
+   <ul>
+    <li><a href="../../index.html">Todos os laboratórios</a></li>
+    <li><a href="../../../aulas/parte-2-otimizacao-linear/t06-simplex-revisado/README.md">Tópico OTL-T06</a></li>
+    <li><a href="../../../README.md">Portal da disciplina</a></li>
+   </ul>
+  </nav>
+ </div>
+</header>
+<main id="conteudo">
+ <p class="migalhas"><a href="../../index.html">Laboratórios</a> › OTL-T06</p>
+ <div class="lab-cabecalho">
+  <h1>Simplex revisado</h1>
+  <span class="etiqueta">OTL-T06 · Seções 2.6.3–2.6.5</span>
+ </div>
+ <div class="conceito">
+  <p>A cada iteração, o simplex revisado trabalha só com a matriz básica <span data-tex="B"></span>: calcula a solução básica, o vetor multiplicador simplex e os custos relativos; se algum custo relativo é negativo, a variável correspondente entra na base, a direção simplex indica como as básicas variam e o teste da razão determina o passo e a variável que sai. Geometricamente, o método caminha por arestas da região, de vértice em vértice adjacente.</p>
+ </div>
+ <div class="lab-grade">
+  <div>
+   <section class="painel" aria-labelledby="dados-titulo">
+    <h2 id="dados-titulo">Dados</h2>
+    <label for="objetivo">Função objetivo</label>
+    <input id="objetivo" type="text" spellcheck="false">
+    <label for="restricoes">Restrições (somente <code>&lt;=</code>, com b ≥ 0)</label>
+    <textarea id="restricoes" spellcheck="false"></textarea>
+    <label for="regra">Regra de escolha da variável que entra</label>
+    <select id="regra">
+     <option value="dantzig">Dantzig: menor custo relativo</option>
+     <option value="bland">Bland: menor índice com custo relativo negativo</option>
+    </select>
+    <p class="erro-entrada" id="erro" role="alert"></p>
+    <div class="linha-botoes"><button class="botao" type="button" id="resolver">Resolver</button></div>
+   </section>
+   <section class="painel equacoes" aria-labelledby="eq-titulo">
+    <h2 id="eq-titulo">Equações (Seção 2.6)</h2>
+    <ol>
+     <li><span data-tex="\hat{x}_B = B^{-1} b"></span></li>
+     <li><span data-tex="\lambda^T = c_B^T B^{-1}"></span></li>
+     <li><span data-tex="\hat{c}_{N_j} = c_{N_j} - \lambda^T a_{N_j}"></span>; ótimo se todos <span data-tex="\ge 0"></span></li>
+     <li><span data-tex="y = B^{-1} a_{N_k}"></span></li>
+     <li><span data-tex="\hat{\varepsilon} = \min\{\hat{x}_{B_i}/y_i : y_i > 0\}"></span>; ilimitado se <span data-tex="y \le 0"></span></li>
+    </ol>
+   </section>
+  </div>
+  <div>
+   <div class="controles" id="controles"></div>
+   <div class="narracao" id="narracao" aria-live="polite"></div>
+   <div id="calculos"></div>
+   <svg class="figura" id="figura" role="img" aria-labelledby="fig-titulo">
+    <title id="fig-titulo">Caminho do simplex pelos vértices da região factível</title>
+   </svg>
+   <div class="resultado" id="resultado" aria-live="polite"></div>
+  </div>
+ </div>
+ <section class="painel relacionados" aria-labelledby="rel-titulo">
+  <h2 id="rel-titulo">Relação com o curso</h2>
+  <ul>
+   <li>Livro-base: Arenales et al. (2011), Seções 2.6.3–2.6.5.</li>
+   <li>Tópico: <a href="../../../aulas/parte-2-otimizacao-linear/t06-simplex-revisado/README.md">OTL-T06</a> (slides, exercícios e leituras).</li>
+   <li>Notebook Python equivalente: <a href="../../../python/topicos/t06/README.md">python/topicos/t06</a>.</li>
+  </ul>
+ </section>
+</main>
+<footer class="rodape"><div>Cálculos feitos no navegador pelo núcleo <code>laboratorios/js/nucleo/</code> (frações exatas no simplex e no <i>branch-and-bound</i>), validados contra o pacote Python <code>otimizacao</code>, HiGHS e NetworkX (<code>laboratorios/testes/</code>). Código sob licença MIT.</div></footer>
+</body>
+</html>

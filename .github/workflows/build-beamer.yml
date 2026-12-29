@@ -1,0 +1,54 @@
+# Workflow 2 — Compilação LaTeX: compila os decks com pdflatex + biber, falha com erro,
+# conteúdo que excede o frame (Overfull \vbox) ou citação indefinida, e publica os PDFs.
+name: Compilação LaTeX
+
+on:
+  push:
+    branches: [main]
+    paths: ["slides/**", "scripts/compilar-beamer.sh", ".github/workflows/build-beamer.yml"]
+  pull_request:
+    paths: ["slides/**", "scripts/compilar-beamer.sh", ".github/workflows/build-beamer.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: beamer-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compilar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Instalar TeX Live e biber
+        # pacotes levantados pelos arquivos que os decks carregam (logs de compilação)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            texlive-latex-base texlive-latex-recommended texlive-latex-extra \
+            texlive-pictures texlive-science texlive-bibtex-extra \
+            texlive-fonts-recommended texlive-lang-portuguese biber
+
+      - name: Compilar os decks (modo estrito)
+        run: bash scripts/compilar-beamer.sh --estrito
+
+      - name: Publicar os PDFs
+        uses: actions/upload-artifact@v4
+        with:
+          name: slides-pdf
+          path: slides/cap*/*.pdf
+          if-no-files-found: error
+
+      - name: Guardar os logs em caso de falha
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: slides-logs
+          path: |
+            slides/cap*/*.log
+            slides/cap*/*.biber.txt
+          if-no-files-found: ignore

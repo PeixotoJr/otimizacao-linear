@@ -1,0 +1,40 @@
+/* Portal da disciplina — complementa laboratorios/css/base.css */
+
+.topo__marca img { background: #fff; border-radius: 6px; padding: 2px; }
+
+.destaque {
+  background: linear-gradient(135deg, var(--marinho) 0%, var(--anil) 100%);
+  color: #fff; border-radius: 16px; padding: clamp(1.5rem, 4vw, 3rem); margin: 0.5rem 0 1.5rem;
+}
+.destaque h1 { color: #fff; font-size: clamp(2rem, 6vw, 3.4rem); letter-spacing: 0.06em; margin: 0 0 0.5rem; }
+.destaque .subtitulo { font-size: clamp(1.05rem, 2.2vw, 1.35rem); max-width: 48ch; margin: 0 0 1rem; color: var(--gelo); }
+.destaque .trilha { font-size: 0.95rem; color: #fff; opacity: 0.95; max-width: none; }
+.destaque .botao { background: #fff; color: var(--marinho); border-color: #fff; }
+.destaque .botao:hover { background: var(--gelo); color: var(--marinho); }
+.destaque .botao--sec { background: transparent; color: #fff; }
+.destaque .botao--sec:hover { background: rgb(255 255 255 / 15%); color: #fff; }
+.linha-botoes { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+
+tr.parte th { background: var(--marinho); color: #fff; }
+
+.topico-grade { display: grid; grid-template-columns: minmax(0, 1fr) 19rem; gap: 2rem; align-items: start; }
+@media (max-width: 960px) { .topico-grade { grid-template-columns: 1fr; } .recursos { order: -1; } }
+.recursos {
+  position: sticky; top: 1rem; border: 1px solid var(--borda); border-radius: var(--raio); padding: 1rem 1.1rem;
+  background: var(--fundo-alt); font-size: 0.93rem;
+}
+.recursos h2 { margin-top: 0; font-size: 1.05rem; border: 0; }
+.recursos ul { padding-left: 1.1rem; margin: 0; }
+.recursos li { margin-bottom: 0.55rem; }
+.recursos .nota { list-style: none; margin-left: -1.1rem; color: var(--texto-suave); font-size: 0.85rem; }
+
+.sem-link { border-bottom: 1px dotted var(--texto-suave); }
+
+.paginacao { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-top: 2.5rem; border-top: 1px solid var(--borda); padding-top: 1rem; }
+
+blockquote { margin: 1rem 0; padding: 0.6rem 1rem; border-left: 4px solid var(--azul-claro); background: var(--fundo-alt); }
+blockquote p { margin: 0.3rem 0; }
+
+.katex-display { overflow-x: auto; overflow-y: hidden; padding: 0.2rem 0; }
+
+.rodape__marca { height: 2.6rem; width: auto; }

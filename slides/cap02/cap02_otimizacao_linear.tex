@@ -1,0 +1,1275 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% PESQUISA OPERACIONAL -- AULA DO CAPÍTULO 2                                    %%
+%% Otimização linear (Seções 2.1 a 2.11)                                         %%
+%% Livro-base: Arenales, Armentano, Morabito e Yanasse (2011)                    %%
+%% Template: UNIFOR (libs/unifor_format.cls) -- compilar com pdflatex + biber    %%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\documentclass{libs/unifor_format}
+% Inserting the preamble file with the packages
+\input{libs/preamble.tex}
+% Inserting the references file
+% Referências da disciplina (no template original, \bibliography{lib} carregava
+% a bibliografia de outra disciplina; removido para compilação autônoma)
+\addbibresource{libs/referencias_po.bib}
+\DeclareUnicodeCharacter{0301}{\'{e}}
+
+%% ---------------------------------------------------------------------------
+%% Pacotes adicionais desta aula (somente gráficos e tabelas; template intacto)
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,calc,fit,backgrounds,patterns}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
+\usepackage{booktabs}
+% O template redefine \emph (vermelho/negrito); títulos da bibliografia voltam ao itálico
+\AtBeginBibliography{\renewcommand{\emph}[1]{\textit{#1}}}
+
+% Title
+\title[PO -- Cap. 2: Otimização linear]{\huge\textbf{Otimização Linear}}
+% Subtitle
+\subtitle{Capítulo 2 -- Arenales et al. (2011) -- Seções 2.1 a 2.11}
+% Author of the presentation
+\author{Professor: Me. JÚLIO PEIXOTO }
+% Institute's Name
+\institute[UNIFOR]{
+    % email for contact
+    \normalsize{\email{julio.peixoto@unifor.br}}
+    \newline
+    % Department Name
+    \department{CCG - Centro de Gestão e Comunicação}
+    \newline
+    % university name
+    \unifor
+}
+% date of the presentation
+\date{\today}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Start Document of the Presentation                                           %%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{document}
+% insert the code style
+\input{libs/code_style}
+% Palavras-chave do algorithm2e em português
+\SetAlgorithmName{Algoritmo}{algoritmo}{Lista de algoritmos}
+\SetKwIF{Se}{SenaoSe}{Senao}{se}{então}{senão se}{senão}{fim}
+\SetKwFor{Para}{para}{faça}{fim}
+\SetKwRepeat{Repita}{repita}{até que}
+\SetKw{Pare}{pare}
+\SetAlFnt{\footnotesize}\SetAlCapFnt{\footnotesize}\SetAlCapNameFnt{\footnotesize}
+% (beamerposter: \textnormal reinicia o tamanho da fonte; por isso estilos redefinidos)
+\renewcommand{\KwSty}[1]{\textbf{#1}\unskip}\renewcommand{\ArgSty}[1]{#1\unskip}
+\SetKwInput{KwIn}{Entrada}\SetKwInput{KwOut}{Saída}
+
+%% ---------------------------------------------------------------------------
+% First frame (with tile, subtitle, ...)
+\begin{frame}{}
+    \maketitle
+\end{frame}
+
+%% ---------------------------------------------------------------------------
+\begin{frame}{Sumário}
+    \footnotesize
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \tableofcontents[sections={1-7},hideallsubsections]
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \tableofcontents[sections={8-14},hideallsubsections]
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section{Abertura}
+%% ===========================================================================
+
+\begin{frame}{Identificação da aula}
+    \begin{block}{Assunto}
+        Otimização linear (\textit{Linear Programming}): modelagem, resolução gráfica, método simplex, dualidade, análise de sensibilidade e teoria de jogos.
+    \end{block}
+    \small
+    \begin{itemize}
+        \item \textbf{Livro-base:} Arenales et al. (2011), Capítulo 2 \cite{arenales2011}.
+        \item \textbf{Seções:} 2.1--2.2 (aplicações), 2.3 (hipóteses), 2.4 (conceitos), 2.5 (resolução gráfica), 2.6--2.8 (simplex), 2.9 (metas), 2.10 (dualidade), 2.11 (jogos).
+        \item \textbf{Duração prevista:} 2 encontros de 1h40 (capítulo extenso).
+        \item \textbf{Nível:} intermediário \quad \textbf{Computação:} Python complementar (PuLP).
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Objetivos de aprendizagem}
+    \small
+    \begin{enumerate}
+        \item \textbf{Formular} modelos lineares de mistura, transporte, produção e corte.
+        \item \textbf{Converter} qualquer problema linear para a forma padrão.
+        \item \textbf{Resolver} graficamente problemas com duas variáveis e \textbf{identificar} casos especiais.
+        \item \textbf{Calcular} soluções básicas e \textbf{executar} iterações do método simplex.
+        \item \textbf{Construir} o problema dual e \textbf{interpretar} preços-sombra (\textit{shadow prices}).
+        \item \textbf{Analisar} a sensibilidade da solução ótima a variações nos dados.
+        \item \textbf{Aplicar} programação de metas e otimização linear em jogos de soma zero.
+    \end{enumerate}
+\end{frame}
+
+\begin{frame}{Pré-requisitos}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Álgebra linear}
+                \small
+                \begin{itemize}
+                    \item Matrizes, vetores, transposta.
+                    \item Sistemas $Ax=b$ e eliminação de Gauss.
+                    \item Matriz inversa e posto.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Geometria e modelagem}
+                \small
+                \begin{itemize}
+                    \item Retas e semiplanos no $\mathbb{R}^2$.
+                    \item Conjuntos convexos.
+                    \item Capítulo 1: variáveis, restrições e objetivo.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Motivação: decidir com recursos escassos}
+    \small
+    \begin{exampleblock}{Problema de engenharia}
+        Uma fábrica de eletrônicos monta dois modelos de inversores. Cada modelo consome horas de \textbf{montagem}, de \textbf{teste} e componentes com fornecimento limitado. Quanto produzir de cada modelo por dia para \textbf{maximizar o lucro}?
+    \end{exampleblock}
+    \begin{itemize}
+        \item Produzir apenas o mais lucrativo esgota um recurso e deixa outros ociosos.
+        \item A combinação ótima depende de \textbf{todas} as restrições simultaneamente.
+        \item Problemas desse tipo, com milhares de variáveis, são resolvidos diariamente em refinarias, siderúrgicas, sistemas elétricos e cadeias de suprimento.
+    \end{itemize}
+    \alertbox{A otimização linear é o ``coração'' da PO: base teórica e computacional para os Capítulos 3 e 4.}
+\end{frame}
+
+%% ===========================================================================
+\section[Modelagem]{Aplicações e modelagem}
+%% ===========================================================================
+
+\begin{frame}{Estrutura geral de um modelo de otimização linear}
+    \small
+    \[
+    \begin{aligned}
+        \text{Otimizar}\quad & f(x_1,\dots,x_n) = c_1x_1 + c_2x_2 + \cdots + c_nx_n\\
+        \text{sujeito a:}\quad & a_{i1}x_1 + a_{i2}x_2 + \cdots + a_{in}x_n \;\{\le,=,\ge\}\; b_i, \;\; i=1,\dots,m\\
+        & x_j \ge 0, \quad j=1,\dots,n.
+    \end{aligned}
+    \]
+    \small
+    \begin{itemize}
+        \item $x_j$: \textbf{variáveis de decisão}; $c_j$: \textbf{coeficientes de custo} (ou lucro).
+        \item $a_{ij}$: \textbf{coeficientes tecnológicos}; $b_i$: \textbf{recursos} ou requisitos.
+        \item Objetivo e restrições são funções \textbf{lineares} das variáveis.
+    \end{itemize}
+    \simplebox{\small Aplicações na Seção 2.2: mistura, transporte, produção, projetos, finanças, meio ambiente, corte, ajuste de curvas, controle ótimo e funções lineares por partes.}
+\end{frame}
+
+\subsection{Mistura}
+
+\begin{frame}{Problema de mistura: formulação geral}
+    \small
+    \textbf{Contexto:} obter uma mistura (ração, liga metálica, combustível) de \textbf{custo mínimo} combinando $n$ ingredientes, respeitando a composição exigida de $m$ componentes.
+    \begin{block}{Dados e variáveis}
+        \begin{itemize}
+            \item $c_j$: custo de 1 kg do ingrediente $j$; \quad $a_{ij}$: fração do componente $i$ no ingrediente $j$;
+            \item $b_i^{\min}$, $b_i^{\max}$: frações mínima e máxima do componente $i$ na mistura;
+            \item $x_j$: fração (kg) do ingrediente $j$ em 1 kg de mistura.
+        \end{itemize}
+    \end{block}
+    \vspace{-0.2cm}
+    \[
+        \min \sum_{j=1}^{n} c_j x_j \quad \text{s.a.}\quad
+        \sum_{j=1}^{n} x_j = 1,\quad
+        b_i^{\min} \le \sum_{j=1}^{n} a_{ij}x_j \le b_i^{\max}\;\; (i=1,\dots,m),\quad
+        x_j\ge 0.
+    \]
+\end{frame}
+
+\begin{frame}{Mistura: exemplo numérico (criado para fins didáticos)}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \centering\scriptsize
+            \begin{tabular}{lccc}
+                \toprule
+                Ingrediente & Custo (R\$/kg) & Proteína & Fibra\\
+                \midrule
+                Milho ($x_1$) & 0,80 & 9\% & 2\%\\
+                Soja ($x_2$) & 1,60 & 45\% & 6\%\\
+                Farelo ($x_3$) & 0,60 & 16\% & 10\%\\
+                \bottomrule
+            \end{tabular}
+            \vspace{0.2cm}
+            \begin{itemize}\scriptsize
+                \item Ração: proteína $\ge 20\%$ e fibra $\le 5\%$.
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.5\textwidth}
+            \scriptsize
+            \[
+            \begin{aligned}
+                \min\; & 0{,}80x_1 + 1{,}60x_2 + 0{,}60x_3\\
+                \text{s.a.}\; & x_1 + x_2 + x_3 = 1\\
+                & 0{,}09x_1 + 0{,}45x_2 + 0{,}16x_3 \ge 0{,}20\\
+                & 0{,}02x_1 + 0{,}06x_2 + 0{,}10x_3 \le 0{,}05\\
+                & x_1, x_2, x_3 \ge 0
+            \end{aligned}
+            \]
+        \end{column}
+    \end{columns}
+    \vspace{0.1cm}
+    \begin{exampleblock}{Solução ótima (resolvida com PuLP)}
+        \small $x_1^*\approx 0{,}496$, $x_2^*\approx 0{,}258$, $x_3^*\approx 0{,}246$ \;$\Rightarrow$\; custo $\approx$ \textbf{R\$ 0,957/kg}. Proteína e fibra ficam \textbf{exatamente} nos limites (restrições ativas).
+    \end{exampleblock}
+\end{frame}
+
+\subsection{Transporte}
+
+\begin{frame}{Problemas de transporte, transbordo e designação}
+    \begin{columns}[T]
+        \begin{column}{0.55\textwidth}
+            \small
+            \textbf{Transporte:} $m$ origens com oferta $a_i$, $n$ destinos com demanda $b_j$, custo unitário $c_{ij}$; $x_{ij}$ = quantidade enviada de $i$ para $j$.
+            \[
+            \begin{aligned}
+                \min\; & \sum_{i=1}^{m}\sum_{j=1}^{n} c_{ij}x_{ij}\\
+                \text{s.a.}\; & \textstyle\sum_{j} x_{ij} = a_i, && i=1,\dots,m\\
+                & \textstyle\sum_{i} x_{ij} = b_j, && j=1,\dots,n\\
+                & x_{ij}\ge 0.
+            \end{aligned}
+            \]
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{block}{Variações}
+                \scriptsize
+                \begin{itemize}
+                    \item \textbf{Transbordo:} nós intermediários (depósitos) com conservação de fluxo.
+                    \item \textbf{Designação:} $m=n$, $a_i=b_j=1$; designar tarefas a máquinas ou pessoas.
+                    \item Se $\sum a_i > \sum b_j$, usar $\le$ nas ofertas (ou destino fictício).
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Transporte: exemplo resolvido (didático)}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \centering
+            \begin{tikzpicture}[
+                o/.style={circle, draw=blue_theme, very thick, fill=white, minimum size=0.75cm, font=\scriptsize},
+                d/.style={circle, draw=green_ufc, very thick, fill=white, minimum size=0.75cm, font=\scriptsize},
+                e/.style={-{Stealth[length=2mm]}, thick, gray},
+                u/.style={-{Stealth[length=2mm]}, ultra thick, red}]
+                \node[o] (f1) at (0,1.4) {F1}; \node[o] (f2) at (0,-0.6) {F2};
+                \node[d] (c1) at (3.6,2.0) {C1}; \node[d] (c2) at (3.6,0.4) {C2}; \node[d] (c3) at (3.6,-1.2) {C3};
+                \node[font=\scriptsize, left=1pt of f1] {50}; \node[font=\scriptsize, left=1pt of f2] {70};
+                \node[font=\scriptsize, right=1pt of c1] {30}; \node[font=\scriptsize, right=1pt of c2] {40}; \node[font=\scriptsize, right=1pt of c3] {50};
+                \draw[u] (f1) -- node[above, font=\tiny, text=black] {4 | 30} (c1);
+                \draw[e] (f1) -- node[pos=0.25, above, font=\tiny] {6} (c2);
+                \draw[u] (f1) -- node[pos=0.25, above, font=\tiny, text=black, sloped] {9 | 20} (c3);
+                \draw[e] (f2) -- node[pos=0.25, above, font=\tiny] {5} (c1);
+                \draw[u] (f2) -- node[pos=0.65, above, font=\tiny, text=black, sloped] {3 | 40} (c2);
+                \draw[u] (f2) -- node[below, font=\tiny, text=black] {7 | 30} (c3);
+            \end{tikzpicture}
+
+            {\scriptsize arco: custo (R\$/t) | fluxo ótimo (t)}
+        \end{column}
+        \begin{column}{0.52\textwidth}
+            \small
+            \begin{itemize}
+                \item 2 fábricas, 3 centros; oferta total = demanda total = 120 t.
+                \item \textbf{Solução ótima:} $x_{11}=30$, $x_{13}=20$, $x_{22}=40$, $x_{23}=30$.
+                \item Custo: $4(30)+9(20)+3(40)+7(30)=$ \textbf{R\$ 630}.
+                \item C3 recebe de ambas: F2 não tem oferta para atender C3 sozinha depois de suprir C2.
+            \end{itemize}
+            \successbox{\scriptsize Todas as restrições são igualdades (sistema balanceado). A solução é inteira: propriedade da unimodularidade, retomada no Cap. 4.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\subsection{Produção}
+
+\begin{frame}{Planejamento da produção multiperíodo}
+    \small
+    \textbf{Índices:} produtos $i=1,\dots,n$; períodos $t=1,\dots,T$; recursos $k=1,\dots,K$.\\
+    \textbf{Parâmetros:} $d_{it}$ demanda; $c_{it}$ custo de produção; $h_{it}$ custo de estoque; $r_{ik}$ consumo do recurso $k$ por unidade; $R_{kt}$ disponibilidade.\\
+    \textbf{Variáveis:} $x_{it}$ produção; $I_{it}$ estoque no final do período.
+    \[
+    \begin{aligned}
+        \min\; & \sum_{i=1}^{n}\sum_{t=1}^{T}\big(c_{it}x_{it} + h_{it}I_{it}\big)\\
+        \text{s.a.}\; & I_{i,t-1} + x_{it} - I_{it} = d_{it}, && i=1,\dots,n;\; t=1,\dots,T\\
+        & \textstyle\sum_{i} r_{ik}x_{it} \le R_{kt}, && k=1,\dots,K;\; t=1,\dots,T\\
+        & x_{it}\ge 0,\; I_{it}\ge 0,\; I_{i0} \text{ dado.}
+    \end{aligned}
+    \]
+    \alertbox{\small Sem custo fixo de preparação o modelo é linear; com \textit{setup} ele exige variáveis binárias (Cap. 1 e Cap. 3).}
+\end{frame}
+
+\subsection{Corte}
+
+\begin{frame}{Problema de corte de bobinas: padrões de corte}
+    \begin{columns}[T]
+        \begin{column}{0.55\textwidth}
+            \small
+            \textbf{Exemplo didático:} bobinas-mestre de \textbf{1 m} de largura e 1 t; demanda de \textbf{90 t} de sub-bobinas de 0,45 m (A) e \textbf{120 t} de 0,27 m (B).
+            \vspace{0.1cm}
+
+            \textbf{Padrões} (quantas sub-bobinas de cada largura):
+            \begin{itemize}\scriptsize
+                \item P1 $=(2,0)$: perda 0,10 m;
+                \item P2 $=(1,2)$: perda 0,01 m;
+                \item P3 $=(0,3)$: perda 0,19 m.
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \centering
+            \begin{tikzpicture}[x=3.6cm,y=0.55cm]
+                \foreach \y/\lab in {2/P1,1/P2,0/P3}{\node[font=\scriptsize, left] at (0,\y+0.4) {\lab};}
+                \fill[blue_theme!60] (0,2) rectangle (0.45,2.8); \fill[blue_theme!60] (0.45,2) rectangle (0.90,2.8); \fill[red!50] (0.90,2) rectangle (1,2.8);
+                \fill[blue_theme!60] (0,1) rectangle (0.45,1.8); \fill[green_ufc!60] (0.45,1) rectangle (0.72,1.8); \fill[green_ufc!60] (0.72,1) rectangle (0.99,1.8); \fill[red!50] (0.99,1) rectangle (1,1.8);
+                \fill[green_ufc!60] (0,0) rectangle (0.27,0.8); \fill[green_ufc!60] (0.27,0) rectangle (0.54,0.8); \fill[green_ufc!60] (0.54,0) rectangle (0.81,0.8); \fill[red!50] (0.81,0) rectangle (1,0.8);
+                \foreach \y in {0,1,2}{\draw[thick] (0,\y) rectangle (1,\y+0.8);}
+                \foreach \x in {0.45,0.90}{\draw (\x,2)--(\x,2.8);} \foreach \x in {0.45,0.72,0.99}{\draw (\x,1)--(\x,1.8);} \foreach \x in {0.27,0.54,0.81}{\draw (\x,0)--(\x,0.8);}
+                \node[font=\tiny] at (0.5,-0.5) {azul: A (0,45 m) \; verde: B (0,27 m) \; vermelho: perda};
+            \end{tikzpicture}
+        \end{column}
+    \end{columns}
+    \vspace{0.2cm}
+    \small Cada tonelada cortada no padrão $j$ produz toneladas proporcionais às larguras: P1 gera 0,90 t de A; P2 gera 0,45 t de A e 0,54 t de B; P3 gera 0,81 t de B.
+\end{frame}
+
+\begin{frame}{Corte: modelo e solução (resolução própria)}
+    \small
+    $x_j$: toneladas de bobinas-mestre cortadas segundo o padrão $j$.
+    \[
+    \begin{aligned}
+        \min\; & x_1 + x_2 + x_3 \quad \text{(peso total cortado)}\\
+        \text{s.a.}\; & 0{,}90x_1 + 0{,}45x_2 \ge 90 && \text{(sub-bobinas A)}\\
+        & 0{,}54x_2 + 0{,}81x_3 \ge 120 && \text{(sub-bobinas B)}\\
+        & x_1, x_2, x_3 \ge 0.
+    \end{aligned}
+    \]
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Solução ótima}
+                \scriptsize $x_2^*=200$ t, $x_3^*\approx 14{,}8$ t, $x_1^*=0$.\\ Total: \textbf{214,8 t} (perda $\approx$ 4,8 t).
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.5\textwidth}
+            \begin{alertblock}{Solução ``intuitiva''}
+                \scriptsize Usar P1 para A e P3 para B: $100 + 148{,}1 =$ \textbf{248,1 t}.
+            \end{alertblock}
+        \end{column}
+    \end{columns}
+    \vspace{0.1cm}
+    \centering\small Economia de $\approx$ \textbf{33 t} de aço (13\%) apenas combinando padrões.
+\end{frame}
+
+\subsection{Outras aplicações}
+
+\begin{frame}{Outras aplicações da Seção 2.2}
+    \centering\footnotesize
+    \begin{tabular}{p{3.4cm}p{8.6cm}}
+        \toprule
+        \textbf{Aplicação} & \textbf{Ideia de modelagem}\\
+        \midrule
+        Programação de projetos & instantes de início $t_j$; precedência $t_j \ge t_i + p_i$; minimizar o prazo.\\
+        Gestão financeira & saldos de caixa por período; aplicações e empréstimos como variáveis; balanço de caixa.\\
+        Meio ambiente & tratamento de efluentes com limites de poluentes ao menor custo.\\
+        Ajuste de curvas & minimizar a soma dos desvios absolutos ou o maior desvio (minimax).\\
+        Controle ótimo de sistemas lineares & estado $x_{t+1}=Ax_t+Bu_t$ e limites lineares nos controles $u_t$.\\
+        Problemas lineares por partes & custos convexos por faixas, decompostos em segmentos lineares.\\
+        \bottomrule
+    \end{tabular}
+\end{frame}
+
+\begin{frame}{Linearizando valores absolutos: ajuste de curvas}
+    \small
+    Ajustar $y \approx \alpha + \beta t$ a $p$ pontos $(t_k, y_k)$ minimizando $\sum_k |y_k - \alpha - \beta t_k|$ (não linear).
+    \begin{block}{Truque: desvios positivo e negativo}
+        \[
+        y_k - \alpha - \beta t_k = e_k^{+} - e_k^{-},\qquad e_k^{+}\ge 0,\; e_k^{-}\ge 0
+        \]
+        \[
+        \min \sum_{k=1}^{p} \big(e_k^{+} + e_k^{-}\big)\qquad (\alpha, \beta \text{ livres})
+        \]
+    \end{block}
+    \begin{itemize}
+        \item No ótimo, no máximo um entre $e_k^{+}$ e $e_k^{-}$ é positivo, logo $e_k^{+}+e_k^{-} = |\text{erro}_k|$.
+        \item \textbf{Minimax:} $\min\, z$ s.a. $-z \le y_k - \alpha - \beta t_k \le z$, para todo $k$.
+        \item Mesma ideia para custos lineares por partes \textbf{convexos}.
+    \end{itemize}
+\end{frame}
+
+%% ===========================================================================
+\section[Hipóteses]{Hipóteses de linearidade}
+%% ===========================================================================
+
+\begin{frame}{Hipóteses de linearidade (Seção 2.3)}
+    \small
+    \begin{block}{Aditividade}
+        O todo é a soma das partes: a contribuição de cada variável se soma às demais. \textit{Falha:} ingredientes que reagem quimicamente (água + açúcar não somam volumes).
+    \end{block}
+    \begin{block}{Proporcionalidade}
+        Se uma unidade de $x_j$ consome $a_{ij}$ e custa $c_j$, então $x_j$ unidades consomem $a_{ij}x_j$ e custam $c_jx_j$. \textit{Falha:} economia de escala, descontos por volume.
+    \end{block}
+    \begin{block}{Fracionamento (divisibilidade)}
+        Valores fracionários são aceitáveis. \textit{Falha:} número de máquinas ou veículos $\Rightarrow$ otimização inteira (Cap. 3).
+    \end{block}
+    \vspace{-0.1cm}
+    {\scriptsize Bom senso: $x_1 = 331{,}4$ peças pode ser arredondado; 1,4 caminhão, não.}
+\end{frame}
+
+%% ===========================================================================
+\section[Conceitos]{Conceitos básicos}
+%% ===========================================================================
+
+\begin{frame}{Forma padrão (Definição 2.1)}
+    \begin{columns}[T]
+        \begin{column}{0.42\textwidth}
+            \[
+            \begin{aligned}
+                \text{Minimizar}\;\; & f(x) = c^{T}x\\
+                & Ax = b\\
+                & x \ge 0
+            \end{aligned}
+            \]
+        \end{column}
+        \begin{column}{0.58\textwidth}
+            \small
+            \begin{itemize}
+                \item $A$: matriz $m\times n$ (matriz tecnológica);
+                \item $c$: vetor de custos; $b$: vetor de recursos;
+                \item $x$: vetor de variáveis.
+            \end{itemize}
+        \end{column}
+    \end{columns}
+    \small
+    \begin{block}{Definições}
+        \begin{itemize}
+            \item \textbf{Solução factível:} satisfaz $Ax=b$ e $x\ge 0$. \textbf{Região factível} (\textit{feasible region}): conjunto de todas elas.
+            \item \textbf{Solução ótima} $x^*$: factível e $f(x^*) \le f(x)$ para toda $x$ factível.
+        \end{itemize}
+    \end{block}
+    \simplebox{\small Todo problema linear pode ser escrito na forma padrão: basta desenvolver a teoria e o método simplex para ela.}
+\end{frame}
+
+\begin{frame}{Transformações para a forma padrão}
+    \small
+    \begin{tabular}{p{3.3cm}p{8.8cm}}
+        \toprule
+        \textbf{Situação} & \textbf{Transformação}\\
+        \midrule
+        Maximizar $f(x)$ & Minimizar $-f(x)$ (mesma solução; valor com sinal trocado).\\
+        $a_i^{T}x \le b_i$ & $a_i^{T}x + x_k = b_i$, $x_k\ge 0$ (\textbf{variável de folga}).\\
+        $a_i^{T}x \ge b_i$ & $a_i^{T}x - x_k = b_i$, $x_k\ge 0$ (\textbf{variável de excesso}).\\
+        $x_j$ livre & $x_j = x_j^{+} - x_j^{-}$, com $x_j^{+}, x_j^{-}\ge 0$.\\
+        $b_i < 0$ & multiplicar a equação por $-1$ (se desejado $b\ge 0$).\\
+        \bottomrule
+    \end{tabular}
+    \vspace{0.2cm}
+    \begin{exampleblock}{Exemplo}
+        \scriptsize
+        $\max\; 40x_1 + 30x_2$ s.a. $x_1 + x_2 \le 40$, $2x_1 + x_2 \le 60$, $x_2 \le 30$, $x\ge 0$ \;$\Longrightarrow$\;
+        $\min\; -40x_1 - 30x_2$ s.a. $x_1+x_2+x_3 = 40$, $2x_1 + x_2 + x_4 = 60$, $x_2 + x_5 = 30$, $x_1,\dots,x_5\ge 0$.
+    \end{exampleblock}
+\end{frame}
+
+%% ===========================================================================
+\section[Gráfica]{Resolução gráfica}
+%% ===========================================================================
+
+\begin{frame}{Exemplo-guia (didático): produção de inversores}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \centering\scriptsize
+            \begin{tabular}{lccc}
+                \toprule
+                Recurso & Inv. A & Inv. B & Disp./dia\\
+                \midrule
+                Montagem (h) & 1 & 1 & 40\\
+                Teste (h) & 2 & 1 & 60\\
+                Placa especial (un.) & 0 & 1 & 30\\
+                \midrule
+                Lucro (R\$/un.) & 40 & 30 & \\
+                \bottomrule
+            \end{tabular}
+        \end{column}
+        \begin{column}{0.5\textwidth}
+            \small
+            $x_1$, $x_2$: inversores A e B produzidos por dia.
+            \[
+            \begin{aligned}
+                \max\; & z = 40x_1 + 30x_2\\
+                \text{s.a.}\; & x_1 + x_2 \le 40 \quad (\text{montagem})\\
+                & 2x_1 + x_2 \le 60 \quad (\text{teste})\\
+                & x_2 \le 30 \quad (\text{placa})\\
+                & x_1, x_2 \ge 0
+            \end{aligned}
+            \]
+        \end{column}
+    \end{columns}
+    \vspace{0.2cm}
+    \small
+    \begin{itemize}
+        \item Hipóteses: lucro e consumo proporcionais, tudo o que é produzido é vendido, dados conhecidos.
+        \item Este exemplo será usado no simplex, na dualidade e na sensibilidade.
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Região factível}
+    \begin{columns}[T]
+        \begin{column}{0.56\textwidth}
+            \centering
+            \begin{tikzpicture}
+                \begin{axis}[width=7.2cm, height=5.6cm, xmin=0, xmax=42, ymin=0, ymax=47,
+                    axis lines=middle, xlabel={$x_1$}, ylabel={$x_2$}, xlabel style={at={(1,0)}, anchor=west}, ylabel style={at={(0,1)}, anchor=south},
+                    xtick={0,10,20,30,40}, ytick={0,10,20,30,40}, tick label style={font=\scriptsize}, clip=false]
+                    \addplot[fill=yellow!45, draw=none] coordinates {(0,0) (30,0) (20,20) (10,30) (0,30)} -- cycle;
+                    \addplot[blue_theme, thick, domain=0:40] {40-x} node[pos=0.95, above right, font=\tiny] {montagem};
+                    \addplot[red, thick, domain=7:30] {60-2*x} node[pos=0.05, right, font=\tiny] {teste};
+                    \addplot[green_ufc, thick, domain=0:40] {30} node[pos=1, right, font=\tiny] {placa};
+                    \addplot[only marks, mark=*, mark size=1.6pt] coordinates {(0,0) (30,0) (20,20) (10,30) (0,30)};
+                    \node[below left, font=\scriptsize] at (axis cs:0,0) {O};
+                    \node[above right, font=\scriptsize] at (axis cs:30,0) {A};
+                    \node[right, font=\scriptsize] at (axis cs:20,20) {B};
+                    \node[above right, font=\scriptsize] at (axis cs:10,30) {C};
+                    \node[above right, font=\scriptsize] at (axis cs:0,30) {D};
+                \end{axis}
+            \end{tikzpicture}
+        \end{column}
+        \begin{column}{0.44\textwidth}
+            \small
+            \begin{itemize}
+                \item Cada restrição define um \textbf{semiplano}.
+                \item A região factível é a interseção: um \textbf{poliedro convexo}.
+                \item Vértices: O(0,0), A(30,0), B(20,20), C(10,30), D(0,30).
+            \end{itemize}
+            \simplebox{\scriptsize Se existe solução ótima, existe um vértice ótimo.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Curvas de nível e solução ótima}
+    \begin{columns}[T]
+        \begin{column}{0.56\textwidth}
+            \centering
+            \begin{tikzpicture}
+                \begin{axis}[width=7.2cm, height=5.6cm, xmin=0, xmax=42, ymin=0, ymax=47,
+                    axis lines=middle, xlabel={$x_1$}, ylabel={$x_2$}, xlabel style={at={(1,0)}, anchor=west}, ylabel style={at={(0,1)}, anchor=south},
+                    xtick={0,10,20,30,40}, ytick={0,10,20,30,40}, tick label style={font=\scriptsize}, clip=false]
+                    \addplot[fill=yellow!45, draw=none] coordinates {(0,0) (30,0) (20,20) (10,30) (0,30)} -- cycle;
+                    \addplot[gray, dashed, domain=0:15] {(600-40*x)/30} node[pos=0.55, above, font=\tiny, sloped] {$z=600$};
+                    \addplot[gray, dashed, domain=0:30] {(1200-40*x)/30} node[pos=0.3, above, font=\tiny, sloped] {$z=1200$};
+                    \addplot[red, very thick, domain=7:35] {(1400-40*x)/30} node[pos=0.95, above, font=\tiny, sloped] {$z=1400$};
+                    \draw[-{Stealth[length=2mm]}, thick, blue_theme] (axis cs:4,4) -- (axis cs:12,10) node[right, font=\tiny] {$\nabla z=(40,30)$};
+                    \addplot[only marks, mark=*, mark size=2.2pt, red] coordinates {(20,20)} node[right, font=\scriptsize] {B$^*$};
+                \end{axis}
+            \end{tikzpicture}
+        \end{column}
+        \begin{column}{0.44\textwidth}
+            \small
+            \begin{itemize}
+                \item Curvas de nível $40x_1 + 30x_2 = z$ são retas paralelas.
+                \item Deslocamos a reta no sentido do gradiente até o último ponto factível.
+            \end{itemize}
+            \begin{exampleblock}{Ótimo}
+                \scriptsize $x^* = (20, 20)$, $z^* = $ \textbf{R\$ 1400/dia}.\\
+                Ativas: montagem e teste.\\ Folga: 10 placas.
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Casos especiais}
+    \centering
+    \begin{tikzpicture}
+        \begin{axis}[name=a1, width=4.6cm, height=4cm, xmin=0, xmax=6, ymin=0, ymax=6, axis lines=middle, ticks=none, title={\scriptsize Ótimos múltiplos}, clip=false]
+            \addplot[fill=yellow!45, draw=none] coordinates {(0,0) (4,0) (4,1) (1,4) (0,4)} -- cycle;
+            \addplot[red, very thick] coordinates {(4,1) (1,4)};
+            \addplot[gray, dashed, domain=0:3] {3-x};
+        \end{axis}
+        \begin{axis}[at={(a1.east)}, anchor=west, xshift=0.6cm, name=a2, width=4.6cm, height=4cm, xmin=0, xmax=6, ymin=0, ymax=6, axis lines=middle, ticks=none, title={\scriptsize Ilimitado}, clip=false]
+            \addplot[fill=yellow!45, draw=none] coordinates {(1,0) (6,0) (6,6) (3,6) (0,3) (0,1)} -- cycle;
+            \addplot[blue_theme, thick, domain=0:1] {1-x};
+            \addplot[blue_theme, thick, domain=0:3] {x+3};
+            \draw[-{Stealth[length=2mm]}, red, thick] (axis cs:3,2) -- (axis cs:5,4);
+        \end{axis}
+        \begin{axis}[at={(a2.east)}, anchor=west, xshift=0.6cm, width=4.6cm, height=4cm, xmin=0, xmax=6, ymin=0, ymax=6, axis lines=middle, ticks=none, title={\scriptsize Infactível}, clip=false]
+            \addplot[blue_theme, thick, domain=0:2] {2-x};
+            \addplot[red, thick, domain=0:5] {5-x};
+            \addplot[pattern=north east lines, pattern color=blue_theme!50, draw=none] coordinates {(0,0) (2,0) (0,2)} -- cycle;
+        \end{axis}
+    \end{tikzpicture}
+    \vspace{0.2cm}
+    \small
+    \begin{itemize}
+        \item \textbf{Ótimos múltiplos:} curva de nível paralela a uma aresta ótima (custo relativo nulo no simplex).
+        \item \textbf{Ilimitado:} a função objetivo melhora indefinidamente ($f\to-\infty$ na minimização).
+        \item \textbf{Infactível:} as restrições não têm ponto em comum ($x_1+x_2\le 2$ e $x_1+x_2\ge 5$).
+    \end{itemize}
+\end{frame}
+
+%% ===========================================================================
+\section[Simplex]{Método simplex}
+%% ===========================================================================
+
+\begin{frame}{Soluções básicas (Seção 2.6.1)}
+    \small
+    Supomos $A$ ($m\times n$) com posto $m$. Uma \textbf{partição básica} reordena as colunas:
+    \[
+        A = [\,B \;\; N\,], \qquad x = \begin{pmatrix} x_B\\ x_N\end{pmatrix}, \qquad B\,x_B + N\,x_N = b,
+    \]
+    em que $B$ ($m\times m$) é invertível (\textbf{matriz básica}).
+    \begin{block}{Solução básica}
+        \[
+            \hat{x}_N = 0, \qquad \hat{x}_B = B^{-1}b.
+        \]
+        Se $\hat{x}_B \ge 0$, a solução é \textbf{básica factível}; se algum $\hat{x}_{B_i}=0$, é \textbf{degenerada}.
+    \end{block}
+    \begin{itemize}
+        \item \textbf{Resultado central:} soluções básicas factíveis $\Leftrightarrow$ \textbf{vértices} da região factível.
+        \item Há no máximo $\binom{n}{m}$ soluções básicas: número finito.
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Vértices e bases no exemplo-guia}
+    \small
+    Forma padrão: $n=5$ variáveis ($x_1,x_2$ e folgas $x_3,x_4,x_5$), $m=3$ restrições.
+    \begin{center}
+        \scriptsize
+        \begin{tabular}{cccccccc}
+            \toprule
+            Vértice & Básicas & $x_1$ & $x_2$ & $x_3$ & $x_4$ & $x_5$ & $f=-z$\\
+            \midrule
+            O & $x_3,x_4,x_5$ & 0 & 0 & 40 & 60 & 30 & 0\\
+            A & $x_1,x_3,x_5$ & 30 & 0 & 10 & 0 & 30 & $-1200$\\
+            B & $x_1,x_2,x_5$ & 20 & 20 & 0 & 0 & 10 & $-1400$\\
+            C & $x_1,x_2,x_4$ & 10 & 30 & 0 & 10 & 0 & $-1300$\\
+            D & $x_2,x_3,x_4$ & 0 & 30 & 10 & 30 & 0 & $-900$\\
+            \bottomrule
+        \end{tabular}
+    \end{center}
+    \begin{itemize}
+        \item Bases como $\{x_1,x_4,x_5\}$ dão $\hat{x}_B$ com componente negativa: solução básica \textbf{infactível} (ponto fora da região).
+        \item O simplex percorre apenas bases factíveis, melhorando $f$ a cada troca.
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Custos relativos e vetor multiplicador simplex}
+    \small
+    Substituindo $x_B = B^{-1}b - B^{-1}N x_N$ em $f(x) = c_B^Tx_B + c_N^Tx_N$:
+    \[
+        f(x) = \underbrace{c_B^{T}B^{-1}b}_{f(\hat{x})} + \big(c_N^{T} - \lambda^{T}N\big)x_N,
+        \qquad \lambda^{T} = c_B^{T}B^{-1}.
+    \]
+    \begin{block}{Definições (2.6 e seguintes)}
+        \begin{itemize}
+            \item \textbf{Vetor multiplicador simplex:} $\lambda$, solução de $B^{T}\lambda = c_B$ (variáveis duais).
+            \item \textbf{Custo relativo} de $x_{N_j}$: $\hat{c}_{N_j} = c_{N_j} - \lambda^{T}a_{N_j}$.
+        \end{itemize}
+    \end{block}
+    \begin{itemize}
+        \item $\hat{c}_{N_j}$ é a taxa de variação de $f$ quando $x_{N_j}$ aumenta (as demais não básicas em zero).
+        \item \textbf{Teste de otimalidade:} se $\hat{c}_{N_j}\ge 0$ para todo $j$, a solução básica atual é ótima.
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Estratégia simplex, direção simplex e razão mínima}
+    \small
+    Escolhida $x_{N_k}$ com $\hat{c}_{N_k}<0$ (regra de Dantzig: o menor custo relativo), fazemos $x_{N_k}=\varepsilon\ge 0$:
+    \[
+        x_B = \hat{x}_B - \varepsilon\,y, \qquad y = B^{-1}a_{N_k} \quad \text{(direção simplex)}, \qquad f = f(\hat{x}) + \hat{c}_{N_k}\,\varepsilon.
+    \]
+    \begin{block}{Tamanho do passo (teste da razão mínima)}
+        \[
+            \hat{\varepsilon} = \frac{\hat{x}_{B_\ell}}{y_\ell} = \min\left\{ \frac{\hat{x}_{B_i}}{y_i} \;:\; y_i > 0 \right\}
+        \]
+        A variável $x_{B_\ell}$ chega a zero e \textbf{sai da base}; $x_{N_k}$ \textbf{entra}.
+    \end{block}
+    \begin{itemize}
+        \item Se $y\le 0$: $\varepsilon$ cresce sem limite e $f\to-\infty$ (\textbf{problema ilimitado}).
+        \item Geometricamente: caminhar por uma \textbf{aresta} até o vértice adjacente.
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Algoritmo simplex (Fase II) -- Seção 2.6.3}
+    \scriptsize
+    \begin{algorithm}[H]
+        \caption{Método simplex revisado (minimização, forma padrão)}
+        \KwIn{partição básica factível $A=[B\;N]$ (obtida na Fase I)}
+        \Repita{ocorrer uma parada nos Passos 3 ou 5}{
+            \textbf{Passo 1:} $\hat{x}_B \leftarrow B^{-1}b$ (resolva $Bx_B=b$), $\hat{x}_N \leftarrow 0$\;
+            \textbf{Passo 2:} $\lambda^{T} \leftarrow c_B^{T}B^{-1}$ (resolva $B^{T}\lambda=c_B$); $\hat{c}_{N_j}\leftarrow c_{N_j}-\lambda^{T}a_{N_j}$; $\hat{c}_{N_k}\leftarrow \min_j \hat{c}_{N_j}$\;
+            \textbf{Passo 3:} \Se{$\hat{c}_{N_k}\ge 0$}{\Pare: a solução atual é ótima\;}
+            \textbf{Passo 4:} $y \leftarrow B^{-1}a_{N_k}$ (resolva $By=a_{N_k}$)\;
+            \textbf{Passo 5:} \Se{$y\le 0$}{\Pare: $f(x)\to -\infty$ (sem solução ótima finita)\;}
+            \quad $\hat{\varepsilon}\leftarrow \min\{\hat{x}_{B_i}/y_i : y_i>0\}$, atingido em $i=\ell$\;
+            \textbf{Passo 6:} troque a $\ell$-ésima coluna de $B$ por $a_{N_k}$ (nova partição)\;
+        }
+    \end{algorithm}
+\end{frame}
+
+\begin{frame}{Primeira iteração em notação matricial}
+    \small
+    Base inicial: folgas $x_B=(x_3,x_4,x_5)$, $B=I$, $c_B=(0,0,0)$; não básicas $x_N=(x_1,x_2)$, $c_N=(-40,-30)$.
+    \begin{enumerate}
+        \item $\hat{x}_B = B^{-1}b = (40, 60, 30)$; $f=0$ (vértice O).
+        \item $\lambda = 0$ \;$\Rightarrow$\; $\hat{c}_1 = -40$, $\hat{c}_2 = -30$ \;$\Rightarrow$\; $x_1$ entra (Dantzig).
+        \item Não é ótima, pois $\hat{c}_1<0$.
+        \item $y = B^{-1}a_1 = (1, 2, 0)$.
+        \item Razões: $40/1 = 40$, $60/2 = \mathbf{30}$ ($y_3=0$ não entra) \;$\Rightarrow$\; $\hat{\varepsilon}=30$, \textbf{$x_4$ sai}.
+        \item Nova base $(x_3, x_1, x_5)$: vértice A$=(30,0)$, $f = 0 + (-40)(30) = -1200$.
+    \end{enumerate}
+    \simplebox{\small Interpretação: produzir A até esgotar as horas de \textbf{teste}; montagem ainda tem 10 h livres.}
+\end{frame}
+
+\begin{frame}{Método simplex em tabelas (Seção 2.7): iteração 0}
+    \small
+    Linha 0: custos relativos $\hat{c}_j$ e, à direita, $-f(\hat{x})$. Demais linhas: $B^{-1}A \mid B^{-1}b$.
+    \begin{center}
+        \footnotesize
+        \begin{tabular}{c|ccccc|c}
+            \toprule
+            Base & $x_1$ & $x_2$ & $x_3$ & $x_4$ & $x_5$ & $b$\\
+            \midrule
+            $\hat{c}$ & \cellcolor{yellow!50}$-40$ & $-30$ & 0 & 0 & 0 & 0\\
+            \midrule
+            $x_3$ & 1 & 1 & 1 & 0 & 0 & 40\\
+            $x_4$ & \cellcolor{red!25}\textbf{2} & 1 & 0 & 1 & 0 & 60\\
+            $x_5$ & 0 & 1 & 0 & 0 & 1 & 30\\
+            \bottomrule
+        \end{tabular}
+    \end{center}
+    \begin{itemize}
+        \item Entra $x_1$ (custo relativo $-40$); razões $40/1$ e $60/2$ \;$\Rightarrow$\; sai $x_4$; \textbf{pivô = 2}.
+        \item Pivoteamento: divida a linha de $x_4$ por 2 e zere o restante da coluna de $x_1$ (eliminação de Gauss).
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Iterações 1 e 2}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \centering\footnotesize
+            \textbf{Iteração 1} (vértice A)\\[2pt]
+            \begin{tabular}{c|ccccc|c}
+                \toprule
+                Base & $x_1$ & $x_2$ & $x_3$ & $x_4$ & $x_5$ & $b$\\
+                \midrule
+                $\hat{c}$ & 0 & \cellcolor{yellow!50}$-10$ & 0 & 20 & 0 & 1200\\
+                \midrule
+                $x_3$ & 0 & \cellcolor{red!25}$\frac{1}{2}$ & 1 & $-\frac{1}{2}$ & 0 & 10\\
+                $x_1$ & 1 & $\frac{1}{2}$ & 0 & $\frac{1}{2}$ & 0 & 30\\
+                $x_5$ & 0 & 1 & 0 & 0 & 1 & 30\\
+                \bottomrule
+            \end{tabular}
+
+            \vspace{0.1cm}
+            {\scriptsize Entra $x_2$; razões 20, 60, 30 $\Rightarrow$ sai $x_3$.}
+        \end{column}
+        \begin{column}{0.5\textwidth}
+            \centering\footnotesize
+            \textbf{Iteração 2} (vértice B)\\[2pt]
+            \begin{tabular}{c|ccccc|c}
+                \toprule
+                Base & $x_1$ & $x_2$ & $x_3$ & $x_4$ & $x_5$ & $b$\\
+                \midrule
+                $\hat{c}$ & 0 & 0 & 20 & 10 & 0 & 1400\\
+                \midrule
+                $x_2$ & 0 & 1 & 2 & $-1$ & 0 & 20\\
+                $x_1$ & 1 & 0 & $-1$ & 1 & 0 & 20\\
+                $x_5$ & 0 & 0 & $-2$ & 1 & 1 & 10\\
+                \bottomrule
+            \end{tabular}
+
+            \vspace{0.1cm}
+            {\scriptsize Todos $\hat{c}_j\ge 0$: \textbf{ótimo}.}
+        \end{column}
+    \end{columns}
+    \vspace{0.3cm}
+    \successbox{\small Ótimo: $x_1^*=20$, $x_2^*=20$, folga $x_5^*=10$; $f^*=-1400 \Rightarrow z^*=1400$. Caminho percorrido: O $\rightarrow$ A $\rightarrow$ B (vértices adjacentes, $f$ sempre decrescendo).}
+\end{frame}
+
+\begin{frame}{Interpretação geométrica do caminho simplex}
+    \begin{columns}[T]
+        \begin{column}{0.55\textwidth}
+            \centering
+            \begin{tikzpicture}
+                \begin{axis}[width=6.8cm, height=5.3cm, xmin=0, xmax=42, ymin=0, ymax=45,
+                    axis lines=middle, xlabel={$x_1$}, ylabel={$x_2$}, xlabel style={at={(1,0)}, anchor=west}, ylabel style={at={(0,1)}, anchor=south},
+                    xtick={0,10,20,30,40}, ytick={0,10,20,30,40}, tick label style={font=\scriptsize}, clip=false]
+                    \addplot[fill=yellow!45, draw=gray] coordinates {(0,0) (30,0) (20,20) (10,30) (0,30)} -- cycle;
+                    \draw[-{Stealth[length=3mm]}, ultra thick, red] (axis cs:0,0) -- (axis cs:29,0);
+                    \draw[-{Stealth[length=3mm]}, ultra thick, red] (axis cs:30,0) -- (axis cs:20.6,18.8);
+                    \node[font=\scriptsize, anchor=south west, fill=white, inner sep=1pt] at (axis cs:1,1) {O ($f=0$)};
+                    \node[font=\scriptsize, anchor=west, fill=white, inner sep=1pt] at (axis cs:31,4) {A ($-1200$)};
+                    \node[font=\scriptsize, right] at (axis cs:20,20) {B ($-1400$)};
+                \end{axis}
+            \end{tikzpicture}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \small
+            \begin{itemize}
+                \item Cada iteração = mover-se por uma \textbf{aresta} para um vértice \textbf{adjacente}.
+                \item Duas iterações bastaram, em vez de enumerar os 5 vértices.
+                \item Os custos relativos das folgas no ótimo (20 e 10) reaparecerão como \textbf{preços-sombra}.
+            \end{itemize}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Solução básica factível inicial: Fase I (Seção 2.8)}
+    \small
+    Quando não há base óbvia (restrições $\ge$ ou $=$), introduzimos \textbf{variáveis artificiais} $a_i\ge 0$.
+    \begin{exampleblock}{Exemplo didático}
+        \scriptsize
+        Original: $\min\, x_1 + x_2$ s.a. $x_1 + 2x_2 \ge 4$, $3x_1 + x_2 \ge 6$, $x\ge 0$.\\
+        \textbf{Fase I:} $\min\, a_1 + a_2$ s.a. $x_1 + 2x_2 - x_3 + a_1 = 4$, \; $3x_1 + x_2 - x_4 + a_2 = 6$, \; $x, a \ge 0$.
+    \end{exampleblock}
+    \begin{itemize}
+        \item Base inicial trivial: $(a_1, a_2) = (4, 6)$.
+        \item Se o ótimo da Fase I é \textbf{zero}, as artificiais saem e temos uma base factível do problema original $\Rightarrow$ Fase II.
+        \item Se o ótimo da Fase I é \textbf{positivo}, o problema original é \textbf{infactível}.
+        \item Neste exemplo, a Fase II leva a $x^*=(1{,}6;\,1{,}2)$ e $f^*=2{,}8$.
+    \end{itemize}
+    {\scriptsize Alternativa: método do ``grande $M$'' (penalizar $a_i$ na própria função objetivo).}
+\end{frame}
+
+\begin{frame}{Considerações práticas sobre o simplex}
+    \small
+    \begin{itemize}
+        \item \textbf{Degeneração:} $\hat{\varepsilon}=0$; a base muda sem mudar o vértice. Pode haver \textbf{ciclagem}, evitada por regras anticiclagem (ex.: regra de Bland).
+        \item \textbf{Implementação (Seção 2.6.5):} não se calcula $B^{-1}$ explicitamente; resolvem-se os sistemas $Bx_B=b$, $B^T\lambda=c_B$ e $By=a_{N_k}$ com fatorações atualizadas a cada troca.
+        \item \textbf{Desempenho:} na prática, o número de iterações costuma crescer moderadamente com $m$; no pior caso teórico é exponencial.
+        \item \textbf{Alternativas:} métodos de pontos interiores, muito usados em problemas de grande porte.
+    \end{itemize}
+    \alertbox{\small Tabelas simplex servem ao aprendizado; \textit{solvers} usam o simplex revisado com álgebra linear esparsa.}
+\end{frame}
+
+%% ===========================================================================
+\section[Metas]{Programação de metas}
+%% ===========================================================================
+
+\begin{frame}{Programação de metas (Seção 2.9)}
+    \small
+    Quando há \textbf{vários objetivos} conflitantes, cada um vira uma \textbf{meta} com variáveis de desvio $d^{-}$ (falta) e $d^{+}$ (excesso):
+    \[
+        g_k(x) + d_k^{-} - d_k^{+} = \text{meta}_k, \qquad d_k^{-}, d_k^{+}\ge 0,
+    \]
+    e minimiza-se a soma ponderada dos desvios \textbf{indesejados}.
+    \begin{exampleblock}{Exemplo-guia com metas}
+        \scriptsize
+        Meta 1: lucro $\ge$ R\$ 1500/dia. \quad Meta 2: montagem $\le$ 40 h (excesso = horas extras ao custo $w$ R\$/h).\\
+        Teste ($\le 60$ h) e placas ($\le 30$) continuam rígidas.
+        \[
+        \begin{aligned}
+            \min\; & d_1^{-} + w\, d_2^{+}\\
+            \text{s.a.}\; & 40x_1 + 30x_2 + d_1^{-} - d_1^{+} = 1500, \quad x_1 + x_2 + d_2^{-} - d_2^{+} = 40\\
+            & 2x_1 + x_2 \le 60,\quad x_2 \le 30,\quad x, d \ge 0.
+        \end{aligned}
+        \]
+    \end{exampleblock}
+\end{frame}
+
+\begin{frame}{Metas: resultados e interpretação (resolução própria)}
+    \centering\small
+    \begin{tabular}{cccccc}
+        \toprule
+        Custo da hora extra $w$ & $x_1$ & $x_2$ & Horas extras $d_2^{+}$ & Falta de lucro $d_1^{-}$ & Lucro\\
+        \midrule
+        R\$ 15/h & 15 & 30 & 5 h & 0 & 1500\\
+        R\$ 50/h & 20 & 20 & 0 & 100 & 1400\\
+        \bottomrule
+    \end{tabular}
+    \vspace{0.3cm}
+    \begin{itemize}
+        \item Com hora extra barata, compensa usar 5 h extras e atingir a meta de lucro.
+        \item Com hora extra cara, aceita-se ficar R\$ 100 abaixo da meta.
+        \item O limiar é \textbf{R\$ 20/h}: exatamente o \textbf{preço-sombra} da montagem (veremos na dualidade).
+    \end{itemize}
+    \simplebox{\small Os pesos $w$ traduzem preferências do decisor; mudar os pesos é uma forma de explorar \textit{trade-offs}.}
+\end{frame}
+
+%% ===========================================================================
+\section{Dualidade}
+%% ===========================================================================
+
+\begin{frame}{Relaxação lagrangiana e o dual (Seção 2.10.1)}
+    \small
+    Primal na forma padrão: $\min\{c^Tx : Ax=b,\; x\ge 0\}$. Penalizamos $Ax=b$ com multiplicadores $\lambda\in\mathbb{R}^m$:
+    \[
+        g(\lambda) = \min_{x\ge 0}\; \Big[c^{T}x + \lambda^{T}(b - Ax)\Big] = \lambda^{T}b + \min_{x\ge 0}\,(c - A^{T}\lambda)^{T}x.
+    \]
+    \begin{itemize}
+        \item Se $c - A^{T}\lambda \ge 0$, o mínimo é obtido com $x=0$ e $g(\lambda)=b^{T}\lambda$; caso contrário, $g(\lambda)=-\infty$.
+        \item Para todo $x$ factível: $g(\lambda) \le f(x)$ \;$\Rightarrow$\; $g(\lambda)$ é um \textbf{limitante inferior}.
+    \end{itemize}
+    \begin{block}{Problema dual: o melhor limitante inferior}
+        \[
+            \text{Maximizar}\;\; g(\lambda) = b^{T}\lambda \qquad \text{s.a.}\;\; A^{T}\lambda \le c, \quad \lambda \text{ livre}.
+        \]
+    \end{block}
+\end{frame}
+
+\begin{frame}{Regras de construção do dual}
+    \centering\small
+    \begin{tabular}{lcl}
+        \toprule
+        \textbf{Primal (minimização)} & & \textbf{Dual (maximização)}\\
+        \midrule
+        restrição $i$: $a_i^Tx \ge b_i$ & $\leftrightarrow$ & $\lambda_i \ge 0$\\
+        restrição $i$: $a_i^Tx = b_i$ & $\leftrightarrow$ & $\lambda_i$ livre\\
+        restrição $i$: $a_i^Tx \le b_i$ & $\leftrightarrow$ & $\lambda_i \le 0$\\
+        variável $x_j \ge 0$ & $\leftrightarrow$ & restrição $j$: $a_j^T\lambda \le c_j$\\
+        variável $x_j$ livre & $\leftrightarrow$ & restrição $j$: $a_j^T\lambda = c_j$\\
+        variável $x_j \le 0$ & $\leftrightarrow$ & restrição $j$: $a_j^T\lambda \ge c_j$\\
+        coeficientes de custo $c$ & $\leftrightarrow$ & termos independentes\\
+        termos independentes $b$ & $\leftrightarrow$ & coeficientes do objetivo\\
+        \bottomrule
+    \end{tabular}
+    \vspace{0.2cm}
+    \simplebox{\small O dual do dual é o primal. Para um primal de \textbf{maximização} com restrições $\le$, o dual é de minimização com restrições $\ge$ e variáveis $\ge 0$.}
+\end{frame}
+
+\begin{frame}{Dual do exemplo-guia}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Primal (P)}
+                \small
+                \[
+                \begin{aligned}
+                    \max\; & 40x_1 + 30x_2\\
+                    \text{s.a.}\; & x_1 + x_2 \le 40 && (y_1)\\
+                    & 2x_1 + x_2 \le 60 && (y_2)\\
+                    & x_2 \le 30 && (y_3)\\
+                    & x_1, x_2 \ge 0
+                \end{aligned}
+                \]
+            \end{block}
+        \end{column}
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Dual (D)}
+                \small
+                \[
+                \begin{aligned}
+                    \min\; & 40y_1 + 60y_2 + 30y_3\\
+                    \text{s.a.}\; & y_1 + 2y_2 \ge 40 && (x_1)\\
+                    & y_1 + y_2 + y_3 \ge 30 && (x_2)\\
+                    & y_1, y_2, y_3 \ge 0
+                \end{aligned}
+                \]
+            \end{block}
+        \end{column}
+    \end{columns}
+    \vspace{0.2cm}
+    \small
+    \begin{itemize}
+        \item $y_i$: \textbf{valor de uma unidade adicional} do recurso $i$ (R\$/h ou R\$/placa).
+        \item Restrição dual $j$: os recursos consumidos por uma unidade do produto $j$ valem, no mínimo, o lucro que ele gera.
+        \item Na forma padrão de minimização do livro, $\lambda = -y$.
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Relações primais-duais (Seção 2.10.2)}
+    \small
+    Sejam $P$ e $D$ os conjuntos factíveis primal e dual.
+    \begin{block}{Propriedades}
+        \begin{itemize}
+            \item \textbf{Dualidade fraca:} $g(\lambda) \le f(x)$ para todo $\lambda\in D$ e $x\in P$.
+            \item \textbf{Dualidade forte:} se o primal tem ótimo finito, o dual também, e $f(x^*) = g(\lambda^*)$.
+            \item Se $P\neq\emptyset$, o primal é ilimitado $\Leftrightarrow$ $D=\emptyset$ (e vice-versa).
+            \item Ambos podem ser infactíveis.
+        \end{itemize}
+    \end{block}
+    \begin{exampleblock}{Verificação no exemplo}
+        \scriptsize
+        $y^* = (20, 10, 0)$ é factível em (D): $20 + 2(10) = 40 \ge 40$ \; e \; $20 + 10 + 0 = 30 \ge 30$.\\
+        Valor dual: $40(20) + 60(10) + 30(0) = 1400 = z^*$ \;$\Rightarrow$\; ambos ótimos (certificado de otimalidade).
+    \end{exampleblock}
+\end{frame}
+
+\begin{frame}{Folgas complementares}
+    \small
+    $x^*$ e $y^*$ factíveis são ótimos \textbf{se e somente se}:
+    \[
+        y_i^{*}\,\big(b_i - a_i^{T}x^{*}\big) = 0 \;\;\forall i, \qquad\qquad x_j^{*}\,\big(a_j^{T}y^{*} - c_j\big) = 0 \;\;\forall j.
+    \]
+    \begin{center}
+        \scriptsize
+        \begin{tabular}{lccc}
+            \toprule
+            Recurso & Folga primal & Preço-sombra $y_i^*$ & Produto (=0)\\
+            \midrule
+            Montagem & 0 h & 20 & 0\\
+            Teste & 0 h & 10 & 0\\
+            Placa & 10 un. & 0 & 0\\
+            \bottomrule
+        \end{tabular}
+    \end{center}
+    \begin{itemize}
+        \item Recurso com \textbf{folga} vale \textbf{zero} na margem: mais placas não aumentam o lucro.
+        \item Produto fabricado ($x_j^*>0$) tem restrição dual \textbf{ativa}: lucro = valor dos recursos usados.
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Sensibilidade nos recursos (Seção 2.10.3)}
+    \small
+    A base ótima continua ótima enquanto $\hat{x}_B = B^{-1}(b+\Delta) \ge 0$. Da tabela ótima: $x_1 = -b_1 + b_2$, \; $x_2 = 2b_1 - b_2$, \; $x_5 = -2b_1 + b_2 + b_3$.
+    \begin{center}
+        \scriptsize
+        \begin{tabular}{lcccl}
+            \toprule
+            Recurso & Atual & Faixa de validade & Preço-sombra & Interpretação\\
+            \midrule
+            Montagem & 40 h & $[30,\,45]$ & R\$ 20/h & +1 h $\Rightarrow$ +R\$ 20\\
+            Teste & 60 h & $[50,\,80]$ & R\$ 10/h & +1 h $\Rightarrow$ +R\$ 10\\
+            Placas & 30 & $[20,\,\infty)$ & R\$ 0 & recurso em excesso\\
+            \bottomrule
+        \end{tabular}
+    \end{center}
+    \begin{itemize}
+        \item Ex.: montagem 40 $\rightarrow$ 40+$\delta$: $x_1 = 20 - \delta$, $x_2 = 20 + 2\delta$, $x_5 = 10 - 2\delta$ $\Rightarrow$ $-10\le\delta\le 5$.
+        \item Pagar até R\$ 20 por hora extra de montagem é vantajoso (até +5 h).
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Sensibilidade nos coeficientes de lucro}
+    \begin{columns}[T]
+        \begin{column}{0.55\textwidth}
+            \small
+            O vértice B permanece ótimo enquanto a inclinação da curva de nível estiver entre as das restrições ativas:
+            \[
+                1 \;\le\; \frac{c_1}{c_2} \;\le\; 2.
+            \]
+            \begin{itemize}
+                \item Com $c_2=30$: $\; 30 \le c_1 \le 60$.
+                \item Com $c_1=40$: $\; 20 \le c_2 \le 40$.
+                \item Fora da faixa, o ótimo migra para A ($c_1/c_2>2$) ou para C ($c_1/c_2<1$).
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{alertblock}{Leitura gerencial}
+                \scriptsize
+                Se o preço do inversor A cair e seu lucro ficar abaixo de R\$ 30, o mix muda para (10, 30): mais B, limitado pelas placas.\\[3pt]
+                Dentro da faixa, o \textbf{plano} não muda; só o \textbf{lucro total} muda.
+            \end{alertblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Método dual simplex (Seções 2.10.4 e 2.10.5)}
+    \small
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Simplex primal}
+                \scriptsize
+                Mantém a factibilidade primal ($\hat{x}_B\ge 0$) e busca a otimalidade ($\hat{c}\ge 0$).
+            \end{block}
+        \end{column}
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Dual simplex}
+                \scriptsize
+                Mantém a otimalidade ($\hat{c}\ge 0$, factibilidade dual) e busca a factibilidade primal.
+            \end{block}
+        \end{column}
+    \end{columns}
+    \vspace{0.2cm}
+    \textbf{Iteração dual simplex (em tabela):}
+    \begin{enumerate}
+        \item Sai da base uma variável $x_{B_\ell}$ com $\hat{x}_{B_\ell} < 0$.
+        \item Entra $x_{N_k}$ entre as de coeficiente $\alpha_{\ell j}<0$ na linha $\ell$, pela razão
+        $\displaystyle \frac{\hat{c}_{N_k}}{|\alpha_{\ell k}|} = \min\Big\{\frac{\hat{c}_{N_j}}{|\alpha_{\ell j}|} : \alpha_{\ell j} < 0\Big\}$.
+        \item Pivoteia e repete até $\hat{x}_B \ge 0$.
+    \end{enumerate}
+    \simplebox{\scriptsize Ideal para \textbf{reotimizar} após incluir restrições ou mudar $b$ --- base do \textit{branch-and-bound} (Cap. 3).}
+\end{frame}
+
+\begin{frame}{Reotimização após nova restrição (Seção 2.10.6)}
+    \small
+    Novo limite de fornecimento: $x_1 \le 15$. Na solução atual, $x_1=20$ \textbf{viola} a restrição. Com folga $x_6$ e a linha de $x_1$ da tabela ótima ($x_1 = 20 + x_3 - x_4$):
+    \[
+        x_6 = 15 - x_1 = -5 - x_3 + x_4 \quad\Rightarrow\quad \text{linha: } x_6 + x_3 - x_4 = -5.
+    \]
+    \begin{itemize}
+        \item Sai $x_6$ ($=-5<0$). Único coeficiente negativo: $x_4$ (razão $10/1$) $\Rightarrow$ \textbf{entra $x_4$}.
+        \item Após o pivô: $x_4 = 5$, $x_1 = 15$, $x_2 = 25$, $x_5 = 5$; custos relativos $\ge 0$.
+    \end{itemize}
+    \begin{exampleblock}{Novo ótimo (uma única iteração)}
+        \scriptsize $x^*=(15,25)$, $z^*=40(15)+30(25)=$ \textbf{R\$ 1350}: a restrição custou R\$ 50/dia $=$ $\hat{c}_4\times 5 = 10\times 5$.
+    \end{exampleblock}
+\end{frame}
+
+%% ===========================================================================
+\section{Jogos}
+%% ===========================================================================
+
+\begin{frame}{Otimização linear em teoria de jogos (Seção 2.11)}
+    \small
+    \textbf{Jogo de soma zero} entre dois jogadores: matriz de ganhos $A$ (o que a linha ganha = o que a coluna perde).
+    \begin{columns}[T]
+        \begin{column}{0.4\textwidth}
+            \centering\scriptsize
+            \textbf{Exemplo didático}\\[2pt]
+            \begin{tabular}{c|ccc}
+                & $C_1$ & $C_2$ & $C_3$\\
+                \hline
+                $L_1$ & 3 & $-1$ & 2\\
+                $L_2$ & $-2$ & 4 & 1\\
+            \end{tabular}
+        \end{column}
+        \begin{column}{0.6\textwidth}
+            \scriptsize
+            Linha escolhe estratégia mista $p=(p_1,p_2)$ maximizando o ganho garantido $v$:
+            \[
+            \begin{aligned}
+                \max\; & v\\
+                \text{s.a.}\; & 3p_1 - 2p_2 \ge v, \;\; -p_1 + 4p_2 \ge v, \;\; 2p_1 + p_2 \ge v\\
+                & p_1 + p_2 = 1,\;\; p\ge 0,\;\; v \text{ livre.}
+            \end{aligned}
+            \]
+        \end{column}
+    \end{columns}
+    \vspace{0.15cm}
+    \begin{exampleblock}{Solução (resolução própria)}
+        \scriptsize Linha: $p^*=(0{,}6;\,0{,}4)$, valor do jogo $v^*=1$. Coluna (variáveis duais): $q^*=(0{,}5;\,0{,}5;\,0)$ --- $C_3$ nunca é usada.
+    \end{exampleblock}
+    {\scriptsize O problema da coluna é o \textbf{dual} do problema da linha: teorema minimax de von Neumann.}
+\end{frame}
+
+%% ===========================================================================
+\section[Python]{Implementação}
+%% ===========================================================================
+
+\begin{frame}[fragile]{Exemplo-guia em Python (PuLP)}
+\begin{lstlisting}[language=Python, basicstyle=\ttfamily\scriptsize]
+import pulp
+m = pulp.LpProblem("Inversores", pulp.LpMaximize)
+x1 = pulp.LpVariable("x1", lowBound=0)     # inversor A / dia
+x2 = pulp.LpVariable("x2", lowBound=0)     # inversor B / dia
+m += 40*x1 + 30*x2                         # lucro (R$/dia)
+m += x1 + x2 <= 40,   "montagem"
+m += 2*x1 + x2 <= 60, "teste"
+m += x2 <= 30,        "placa"
+m.solve(pulp.PULP_CBC_CMD(msg=0))
+print(pulp.LpStatus[m.status], x1.varValue, x2.varValue, pulp.value(m.objective))
+for nome, r in m.constraints.items():
+    print(nome, "preco-sombra =", r.pi, "folga =", r.slack)
+\end{lstlisting}
+\vspace{-0.25cm}
+\begin{lstlisting}[basicstyle=\ttfamily\tiny, numbers=none]
+Optimal 20.0 20.0 1400.0
+montagem preco-sombra = 20.0 folga = -0.0
+teste preco-sombra = 10.0 folga = -0.0
+placa preco-sombra = -0.0 folga = 10.0
+\end{lstlisting}
+\end{frame}
+
+\begin{frame}{Lendo a saída do \textit{solver}}
+    \small
+    \begin{itemize}
+        \item \textbf{Entradas:} coeficientes de lucro e de consumo; limites de recursos.
+        \item \textbf{Variáveis:} contínuas e não negativas (hipótese de fracionamento).
+        \item \textbf{Método:} o CBC resolve o problema linear pelo simplex.
+        \item \textbf{\texttt{pi}:} variável dual da restrição (preço-sombra), igual a $y^*$ calculado à mão.
+        \item \textbf{\texttt{slack}:} folga da restrição; zero indica restrição \textbf{ativa}.
+        \item \textbf{Cuidado:} o sinal de \texttt{pi} depende de o problema ser de máximo ou de mínimo e do tipo de restrição; sempre interprete com o modelo em mãos.
+    \end{itemize}
+    \simplebox{\small Alternativa: \texttt{scipy.optimize.linprog} (método HiGHS) retorna os duais em \texttt{res.ineqlin.marginals}.}
+\end{frame}
+
+%% ===========================================================================
+\section[Limitações]{Limitações}
+%% ===========================================================================
+
+\begin{frame}{Limitações e cuidados}
+    \small
+    \begin{itemize}
+        \item As \textbf{hipóteses de linearidade} podem falhar (escala, reações, indivisibilidade).
+        \item Preços-sombra valem apenas \textbf{dentro da faixa} de sensibilidade; fora dela, a base muda.
+        \item Dados incertos (demanda, preços) exigem análise de cenários ou modelos estocásticos.
+        \item Muitos objetivos conflitantes exigem metas ou pesos, que refletem \textbf{preferências} do decisor.
+        \item Soluções fracionárias podem não fazer sentido físico $\Rightarrow$ otimização discreta (Cap. 3).
+    \end{itemize}
+    \alertbox{\small Um modelo linear é uma aproximação; sua utilidade depende da validação com o problema real.}
+\end{frame}
+
+%% ===========================================================================
+\section{Síntese}
+%% ===========================================================================
+
+\begin{frame}{Síntese: pontos-chave}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Modelagem e geometria}
+                \scriptsize
+                \begin{itemize}
+                    \item Mistura, transporte, produção, corte.
+                    \item Aditividade, proporcionalidade, fracionamento.
+                    \item Forma padrão $\min\{c^Tx: Ax=b,\,x\ge0\}$.
+                    \item Ótimo em vértice; casos especiais.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Simplex e dualidade}
+                \scriptsize
+                \begin{itemize}
+                    \item $\hat{x}_B = B^{-1}b$, $\lambda^T = c_B^TB^{-1}$, $\hat{c}_{N_j} = c_{N_j} - \lambda^Ta_{N_j}$.
+                    \item Entra $\hat{c}<0$; sai pela razão mínima.
+                    \item Dual: $\max\{b^T\lambda : A^T\lambda\le c\}$.
+                    \item Preço-sombra válido na faixa de sensibilidade.
+                \end{itemize}
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+    \vspace{0.2cm}
+    \successbox{\small Exemplo-guia: $x^*=(20,20)$, $z^*=1400$; montagem vale R\$ 20/h e teste R\$ 10/h; placas sobram.}
+\end{frame}
+
+\begin{frame}{Roteiro de estudo e exercícios recomendados}
+    \small
+    \begin{itemize}
+        \item \textbf{Leitura:} Arenales et al. (2011), Seções 2.1--2.11 (seções com * podem ser aprofundadas depois).
+        \item \textbf{Exercícios do livro (Seção 2.12):}
+        \begin{itemize}\scriptsize
+            \item Modelagem (mistura, produção, corte, meio ambiente): 2.1 a 2.17;
+            \item Resolução gráfica: 2.18 e 2.19;
+            \item Soluções básicas e simplex: 2.20 a 2.26;
+            \item Dualidade e sensibilidade: 2.27 a 2.33.
+        \end{itemize}
+        \item \textbf{Prática:} refaça o exemplo-guia com lucro de A igual a R\$ 70 e identifique o novo vértice ótimo.
+        \item \textbf{Computacional:} implemente o transporte e o corte em PuLP e leia \texttt{pi} e \texttt{slack}.
+    \end{itemize}
+\end{frame}
+
+%% ---------------------------------------------------------------------------
+% Reference frames
+\section{Referências}
+
+\begin{frame}[allowframebreaks]
+    \frametitle{Referências}
+    \nocite{hillier2013,taha2008,winston2004,mitchell2011pulp}
+    \printbibliography[heading=none]
+\end{frame}
+
+%% ---------------------------------------------------------------------------
+% Final frame
+\section{Fim}
+\begin{frame}{}
+    \centering
+    \huge{\textbf{\example{Obrigado(a) pela Atenção!}}}
+
+    \vspace{1cm}
+
+    \Large{\textbf{Contato:}}
+    \newline
+    \vspace*{0.5cm}
+    \large{\email{julio.peixoto@unifor.br}}
+\end{frame}
+
+\end{document}

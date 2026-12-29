@@ -1,0 +1,36 @@
+name: Novo exercício ou instância
+description: Solicite ou proponha um novo exercício ou uma nova base de dados/instância.
+title: "[Novo] "
+labels: ["exercício", "dados"]
+body:
+  - type: dropdown
+    id: tipo
+    attributes:
+      label: O que você solicita ou propõe
+      options: [Exercício, Instância didática, Base de dados pública]
+    validations:
+      required: true
+  - type: dropdown
+    id: topico
+    attributes:
+      label: Tópico
+      options: [OTL-T01, OTL-T02, OTL-T03, OTL-T04, OTL-T05, OTL-T06, OTL-T07, OTL-T08, OTL-T09, OTL-T10, OTL-T11, OTL-T12, OTL-T13, OTL-T14, OTL-T15, OTL-T16]
+    validations:
+      required: true
+  - type: dropdown
+    id: nivel
+    attributes:
+      label: Nível (para exercícios)
+      options: ["1 - Compreensão", "2 - Modelagem", "3 - Resolução algorítmica", "4 - Aplicação computacional", "Não se aplica"]
+  - type: textarea
+    id: descricao
+    attributes:
+      label: Descrição
+      description: Contexto do problema, objetivo de aprendizagem e, para dados, unidades e tamanho.
+    validations:
+      required: true
+  - type: input
+    id: origem
+    attributes:
+      label: Origem e licença dos dados (se houver)
+      description: Fonte, data de coleta e licença. Dados do livro-base não podem ser versionados.

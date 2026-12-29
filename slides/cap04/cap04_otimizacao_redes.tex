@@ -1,0 +1,676 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% PESQUISA OPERACIONAL -- AULA DO CAPÍTULO 4                                    %%
+%% Otimização em redes (Seções 4.1 a 4.3)                                        %%
+%% Livro-base: Arenales, Armentano, Morabito e Yanasse (2011)                    %%
+%% Template: UNIFOR (libs/unifor_format.cls) -- compilar com pdflatex + biber    %%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\documentclass{libs/unifor_format}
+% Inserting the preamble file with the packages
+\input{libs/preamble.tex}
+% Inserting the references file
+% Referências da disciplina (no template original, \bibliography{lib} carregava
+% a bibliografia de outra disciplina; removido para compilação autônoma)
+\addbibresource{libs/referencias_po.bib}
+\DeclareUnicodeCharacter{0301}{\'{e}}
+
+%% ---------------------------------------------------------------------------
+%% Pacotes adicionais desta aula (somente gráficos e tabelas; template intacto)
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,calc,fit,backgrounds}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
+\usepackage{booktabs}
+% O template redefine \emph (vermelho/negrito); títulos da bibliografia voltam ao itálico
+\AtBeginBibliography{\renewcommand{\emph}[1]{\textit{#1}}}
+% Estilos de grafos usados nesta aula
+\tikzset{
+    no/.style={circle, draw=blue_theme, very thick, fill=white, minimum size=0.62cm, inner sep=0pt, font=\scriptsize},
+    arco/.style={-{Stealth[length=2mm]}, thick, gray!80!black},
+    arcod/.style={-{Stealth[length=2mm]}, ultra thick, red},
+    aresta/.style={thick, gray!80!black},
+    arestad/.style={ultra thick, red},
+    peso/.style={font=\tiny, fill=white, inner sep=1pt}
+}
+
+% Title
+\title[PO -- Cap. 4: Otimização em redes]{\huge\textbf{Otimização em Redes}}
+% Subtitle
+\subtitle{Capítulo 4 -- Arenales et al. (2011) -- Seções 4.1 a 4.3}
+% Author of the presentation
+\author{Professor: Me. JÚLIO PEIXOTO }
+% Institute's Name
+\institute[UNIFOR]{
+    % email for contact
+    \normalsize{\email{julio.peixoto@unifor.br}}
+    \newline
+    % Department Name
+    \department{CCG - Centro de Gestão e Comunicação}
+    \newline
+    % university name
+    \unifor
+}
+% date of the presentation
+\date{\today}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Start Document of the Presentation                                           %%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{document}
+% insert the code style
+\input{libs/code_style}
+% Palavras-chave do algorithm2e em português
+\SetAlgorithmName{Algoritmo}{algoritmo}{Lista de algoritmos}
+\SetKwIF{Se}{SenaoSe}{Senao}{se}{então}{senão se}{senão}{fim}
+\SetKwFor{Enquanto}{enquanto}{faça}{fim}
+\SetKwFor{ParaCada}{para cada}{faça}{fim}
+\SetAlFnt{\footnotesize}\SetAlCapFnt{\footnotesize}\SetAlCapNameFnt{\footnotesize}
+% (beamerposter: \textnormal reinicia o tamanho da fonte; por isso estilos redefinidos)
+\renewcommand{\KwSty}[1]{\textbf{#1}\unskip}\renewcommand{\ArgSty}[1]{#1\unskip}
+\SetKwInput{KwIn}{Entrada}\SetKwInput{KwOut}{Saída}
+
+%% ---------------------------------------------------------------------------
+% First frame (with tile, subtitle, ...)
+\begin{frame}{}
+    \maketitle
+\end{frame}
+
+%% ---------------------------------------------------------------------------
+\begin{frame}{Sumário}
+    \footnotesize
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \tableofcontents[sections={1-6},hideallsubsections]
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \tableofcontents[sections={7-11},hideallsubsections]
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section{Abertura}
+%% ===========================================================================
+
+\begin{frame}{Identificação da aula}
+    \begin{block}{Assunto}
+        Otimização em redes (\textit{Network Flow}): grafos, caminhos mínimos e máximos, árvore geradora mínima, fluxos em redes e método simplex para redes.
+    \end{block}
+    \small
+    \begin{itemize}
+        \item \textbf{Livro-base:} Arenales et al. (2011), Capítulo 4 \cite{arenales2011}.
+        \item \textbf{Seções:} 4.1 (noções de redes e grafos), 4.2 (caminho mínimo, caminho máximo, árvore geradora mínima, fluxos), 4.3 (simplex para redes).
+        \item \textbf{Duração prevista:} 1h40 a 2h \quad \textbf{Nível:} intermediário.
+        \item \textbf{Computação:} Python complementar (NetworkX).
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Objetivos de aprendizagem}
+    \small
+    \begin{enumerate}
+        \item \textbf{Identificar} nós, arcos, caminhos, circuitos e árvores em uma rede.
+        \item \textbf{Formular} problemas de caminho e de fluxo como modelos lineares com conservação de fluxo.
+        \item \textbf{Calcular} caminhos mínimos com Dijkstra e Ford, e \textbf{reconhecer} quando Dijkstra falha.
+        \item \textbf{Determinar} o caminho crítico de um projeto (caminho máximo).
+        \item \textbf{Construir} a árvore geradora mínima pelo algoritmo de Kruskal.
+        \item \textbf{Resolver} fluxo máximo por Ford-Fulkerson e \textbf{interpretar} o corte mínimo.
+        \item \textbf{Executar} uma iteração do simplex para redes com potenciais nodais.
+    \end{enumerate}
+\end{frame}
+
+\begin{frame}{Pré-requisitos}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Capítulos anteriores}
+                \small
+                \begin{itemize}
+                    \item Modelo de transporte (Cap. 2).
+                    \item Simplex: base, custos relativos (Cap. 2).
+                    \item Variáveis binárias (Cap. 3).
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Fundamentos}
+                \small
+                \begin{itemize}
+                    \item Conjuntos e relações.
+                    \item Noção de algoritmo iterativo.
+                    \item Leitura de tabelas e diagramas.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Motivação: redes estão em toda a engenharia}
+    \small
+    \begin{exampleblock}{Exemplos}
+        \begin{itemize}
+            \item \textbf{Logística:} cidades (nós) e rodovias (arcos) --- rota mais barata, distribuição.
+            \item \textbf{Energia:} subestações e linhas --- fluxo máximo transmitido, rede de menor custo.
+            \item \textbf{Telecomunicações:} roteadores e fibras --- menor atraso, árvore de cabeamento.
+            \item \textbf{Projetos:} atividades e precedências --- prazo mínimo e caminho crítico.
+        \end{itemize}
+    \end{exampleblock}
+    \begin{itemize}
+        \item Problemas em redes são \textbf{casos especiais} de otimização linear com estrutura muito favorável.
+        \item Algoritmos especializados resolvem redes enormes em segundos.
+    \end{itemize}
+    \alertbox{\small Em redes, a solução linear ótima costuma ser \textbf{inteira} --- uma ``mágica'' que exploraremos.}
+\end{frame}
+
+%% ===========================================================================
+\section[Noções]{Redes e grafos}
+%% ===========================================================================
+
+\begin{frame}{Grafo e rede (Definição 4.1)}
+    \begin{columns}[T]
+        \begin{column}{0.56\textwidth}
+            \small
+            \begin{block}{Definições}
+                \begin{itemize}
+                    \item \textbf{Grafo} $G=(N,E)$: conjunto finito de \textbf{nós} (vértices) $N$ e de pares de nós $E$ (\textbf{arestas}).
+                    \item \textbf{Rede:} grafo com valores associados a nós e/ou arcos (custos, capacidades, ofertas).
+                    \item \textbf{Grafo orientado:} pares ordenados $(i,j)$, chamados \textbf{arcos}.
+                \end{itemize}
+            \end{block}
+            {\footnotesize $|N|=n$ nós e $|E|=m$ arestas (cardinalidades).}
+        \end{column}
+        \begin{column}{0.44\textwidth}
+            \centering
+            \begin{tikzpicture}
+                \node[no] (1) at (0,1.6) {1}; \node[no] (2) at (2.2,1.6) {2};
+                \node[no] (4) at (0,0) {4}; \node[no] (3) at (2.2,0) {3};
+                \draw[aresta] (1)--(2); \draw[aresta] (1)--(4); \draw[aresta] (4)--(3); \draw[aresta] (2)--(3); \draw[aresta] (2)--(4);
+                \node[font=\tiny] at (1.1,-0.6) {não orientado};
+                \begin{scope}[yshift=-2.3cm]
+                    \node[no] (a) at (0,1.2) {1}; \node[no] (b) at (2.2,1.2) {2}; \node[no] (c) at (1.1,0) {3};
+                    \draw[arco] (a)--(b); \draw[arco] (b)--(c); \draw[arco] (c)--(a);
+                    \node[font=\tiny] at (1.1,-0.55) {orientado (circuito)};
+                \end{scope}
+            \end{tikzpicture}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Caminhos, conexidade e árvores}
+    \small
+    \begin{itemize}
+        \item \textbf{Caminho:} sequência de nós distintos ligados por arestas (arcos no mesmo sentido, se orientado).
+        \item \textbf{Ciclo/circuito:} caminho que retorna ao nó inicial.
+        \item \textbf{Grafo conexo:} existe caminho entre qualquer par de nós.
+        \item \textbf{Árvore:} grafo conexo e sem ciclos; com $n$ nós possui exatamente $n-1$ arestas.
+        \item \textbf{Árvore geradora:} árvore que contém \textbf{todos} os nós do grafo.
+    \end{itemize}
+    \begin{block}{Representação computacional}
+        \footnotesize
+        \textbf{Matriz de adjacência} ($n\times n$), \textbf{listas de adjacência} (eficientes para grafos esparsos) e \textbf{matriz de incidência nó-arco} ($n\times m$, com $+1$ na origem e $-1$ no destino de cada arco) --- esta última é a matriz de restrições dos modelos de fluxo.
+    \end{block}
+\end{frame}
+
+%% ===========================================================================
+\section[Caminho mínimo]{Caminho mínimo}
+%% ===========================================================================
+
+\begin{frame}{Caminho mínimo como fluxo (Seção 4.2.1)}
+    \small
+    Enviar \textbf{uma unidade} de fluxo da origem $s$ ao destino $t$ com custo mínimo; $c_{ij}$ = comprimento do arco.
+    \[
+    \begin{aligned}
+        \min\; & \sum_{(i,j)\in E} c_{ij}\,x_{ij}\\
+        \text{s.a.}\; & \sum_{j:(i,j)\in E} x_{ij} - \sum_{k:(k,i)\in E} x_{ki} =
+        \begin{cases} 1, & i = s\\ 0, & i\neq s,t\\ -1, & i = t \end{cases}\\
+        & x_{ij}\ge 0.
+    \end{aligned}
+    \]
+    \begin{itemize}
+        \item \textbf{Conservação de fluxo:} o que sai menos o que entra em cada nó.
+        \item A matriz é de incidência nó-arco (totalmente unimodular): o ótimo linear tem $x_{ij}\in\{0,1\}$, mesmo sem impor binárias.
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Algoritmo de Dijkstra}
+    \begin{algorithm}[H]
+        \caption{Dijkstra (comprimentos $c_{ij}\ge 0$)}
+        \KwIn{rede orientada, origem $s$}
+        $d(s)\leftarrow 0$; $d(i)\leftarrow\infty$ para $i\ne s$; todos os nós com rótulo \textbf{temporário}\;
+        \Enquanto{houver nó com rótulo temporário}{
+            escolha o nó temporário $k$ de menor $d(k)$ e torne seu rótulo \textbf{permanente}\;
+            \ParaCada{arco $(k,j)$ com $j$ temporário}{
+                \Se{$d(k) + c_{kj} < d(j)$}{$d(j)\leftarrow d(k)+c_{kj}$; \; $\mathrm{pred}(j)\leftarrow k$\;}
+            }
+        }
+        \KwOut{$d(i)$: distância mínima de $s$ a $i$; caminho reconstruído por $\mathrm{pred}$}
+    \end{algorithm}
+    {\footnotesize Complexidade $O(n^2)$ na versão simples. A cada iteração, um nó recebe sua distância definitiva.}
+\end{frame}
+
+\begin{frame}{Dijkstra: exemplo resolvido (rede didática)}
+    \begin{columns}[T]
+        \begin{column}{0.44\textwidth}
+            \centering
+            \begin{tikzpicture}[x=1cm,y=1cm]
+                \node[no] (1) at (0,0) {1}; \node[no] (2) at (1.7,1.2) {2}; \node[no] (3) at (1.7,-1.2) {3};
+                \node[no] (4) at (3.5,1.2) {4}; \node[no] (5) at (3.5,-1.2) {5}; \node[no] (6) at (5.0,0) {6};
+                \draw[arco] (1) -- node[peso] {4} (2); \draw[arcod] (1) -- node[peso] {2} (3);
+                \draw[arcod] (3) -- node[peso] {1} (2); \draw[arcod] (2) -- node[peso] {5} (4);
+                \draw[arco] (3) -- node[peso, pos=0.3] {8} (4); \draw[arco] (3) -- node[peso] {10} (5);
+                \draw[arcod] (4) -- node[peso] {2} (5); \draw[arco] (4) -- node[peso] {6} (6);
+                \draw[arcod] (5) -- node[peso] {3} (6);
+            \end{tikzpicture}
+
+            {\scriptsize Em vermelho: árvore de caminhos mínimos a partir do nó 1.}
+        \end{column}
+        \begin{column}{0.56\textwidth}
+            \centering\scriptsize
+            \begin{tabular}{cc|ccccc}
+                \toprule
+                It. & Perm. & $d(2)$ & $d(3)$ & $d(4)$ & $d(5)$ & $d(6)$\\
+                \midrule
+                1 & 1 & 4$_1$ & 2$_1$ & $\infty$ & $\infty$ & $\infty$\\
+                2 & 3 & 3$_3$ & \textbf{2} & 10$_3$ & 12$_3$ & $\infty$\\
+                3 & 2 & \textbf{3} & & 8$_2$ & 12$_3$ & $\infty$\\
+                4 & 4 & & & \textbf{8} & 10$_4$ & 14$_4$\\
+                5 & 5 & & & & \textbf{10} & 13$_5$\\
+                6 & 6 & & & & & \textbf{13}\\
+                \bottomrule
+            \end{tabular}
+
+            \vspace{0.15cm}
+            {\scriptsize Índice = predecessor; negrito = rótulo permanente.}
+        \end{column}
+    \end{columns}
+    \vspace{0.1cm}
+    \successbox{\small Caminho mínimo 1 $\rightarrow$ 6: \textbf{1--3--2--4--5--6}, comprimento $2+1+5+2+3=13$. Note que ir direto de 1 a 2 (4) é pior que passar por 3 (3).}
+\end{frame}
+
+\begin{frame}{Arcos negativos: algoritmo de Ford}
+    \begin{columns}[T]
+        \begin{column}{0.4\textwidth}
+            \centering
+            \begin{tikzpicture}
+                \node[no] (1) at (0,0) {1}; \node[no] (2) at (2,1.1) {2}; \node[no] (3) at (2,-1.1) {3}; \node[no] (4) at (4,0) {4};
+                \draw[arco] (1) -- node[peso] {4} (2); \draw[arco] (1) -- node[peso] {5} (3);
+                \draw[arco] (3) -- node[peso] {$-3$} (2); \draw[arco] (2) -- node[peso] {3} (4); \draw[arco] (3) -- node[peso] {6} (4);
+            \end{tikzpicture}
+        \end{column}
+        \begin{column}{0.6\textwidth}
+            \scriptsize
+            \begin{itemize}
+                \item \textbf{Dijkstra} torna $d(2)=4$ permanente antes de examinar o nó 3; conclui $d(4)=7$. \textcolor{red}{\textbf{Errado.}}
+                \item \textbf{Correto:} 1--3--2--4, comprimento $5-3+3 = 5$.
+            \end{itemize}
+        \end{column}
+    \end{columns}
+    \vspace{0.15cm}
+    \begin{block}{Algoritmo de Ford (correção de rótulos)}
+        \footnotesize
+        Rótulos nunca são definitivos: repete-se $d(j)\leftarrow\min\{d(j),\, d(i)+c_{ij}\}$ para todos os arcos até não haver mudança (no máximo $n-1$ passagens). Se ainda houver melhora na $n$-ésima passagem, existe \textbf{circuito negativo} e o problema não tem solução ótima finita.
+    \end{block}
+    {\footnotesize No exemplo, o algoritmo de Ford termina com $d=(0,\,2,\,5,\,5)$.}
+\end{frame}
+
+\begin{frame}{Todos os pares: algoritmo de Floyd}
+    \small
+    Seja $d_k(i,j)$ o menor comprimento de caminho de $i$ a $j$ usando apenas os nós $1,\dots,k$ como intermediários.
+    \[
+        d_k(i,j) = \min\big\{\, d_{k-1}(i,j),\;\; d_{k-1}(i,k) + d_{k-1}(k,j) \,\big\}, \qquad d_0(i,j) = c_{ij}.
+    \]
+    \begin{itemize}
+        \item Em cada etapa $k$, testa-se se \textbf{passar por $k$} encurta o caminho de $i$ a $j$.
+        \item Após $n$ etapas, $D_n$ contém as distâncias mínimas entre todos os pares; complexidade $O(n^3)$.
+        \item Aceita arcos negativos, mas não circuitos negativos (detectados por $d_k(i,i)<0$).
+    \end{itemize}
+    \simplebox{\small Aplicação: matrizes de distâncias para roteamento (Cap. 3) e localização de facilidades.}
+\end{frame}
+
+%% ===========================================================================
+\section[Caminho máximo]{Caminho máximo (CPM)}
+%% ===========================================================================
+
+\begin{frame}{Caminho máximo e caminho crítico (Seção 4.2.2)}
+    \small
+    Em uma rede de projeto \textbf{sem circuitos}, a duração mínima do projeto é o \textbf{caminho mais longo} entre início e fim.
+    \begin{columns}[T]
+        \begin{column}{0.42\textwidth}
+            \centering\scriptsize
+            \textbf{Projeto didático}\\[2pt]
+            \begin{tabular}{ccc}
+                \toprule
+                Ativ. & Duração (sem.) & Predecessoras\\
+                \midrule
+                A & 3 & --\\
+                B & 4 & --\\
+                C & 2 & A\\
+                D & 5 & A\\
+                E & 4 & B, C\\
+                F & 3 & D, E\\
+                \bottomrule
+            \end{tabular}
+        \end{column}
+        \begin{column}{0.58\textwidth}
+            \centering
+            \begin{tikzpicture}[x=1cm, y=1cm, atv/.style={no, minimum size=0.75cm}]
+                \node[atv] (0) at (0,0) {I}; \node[atv] (A) at (1.4,0.9) {A}; \node[atv] (B) at (1.4,-0.9) {B};
+                \node[atv] (C) at (2.8,0) {C}; \node[atv] (D) at (4.2,1.2) {D}; \node[atv] (E) at (4.2,-0.6) {E};
+                \node[atv] (F) at (5.6,0.3) {F}; \node[atv] (T) at (6.6,0.3) {T};
+                \draw[arcod] (0)--(A); \draw[arco] (0)--(B); \draw[arcod] (A)--(C); \draw[arco] (A)--(D);
+                \draw[arco] (B)--(E); \draw[arcod] (C)--(E); \draw[arco] (D)--(F); \draw[arcod] (E)--(F); \draw[arcod] (F)--(T);
+            \end{tikzpicture}
+
+            {\scriptsize Atividades nos nós; I = início, T = término.}
+        \end{column}
+    \end{columns}
+    \vspace{0.1cm}
+    \begin{itemize}\footnotesize
+        \item \textbf{Ida:} $ES_j = \max_{i\,\text{pred.}}\, EF_i$, \;$EF_j = ES_j + p_j$. \quad \textbf{Volta:} $LF_j = \min_{k\,\text{suc.}}\, LS_k$, \;$LS_j = LF_j - p_j$.
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{CPM: cálculos e interpretação}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \centering\scriptsize
+            \begin{tabular}{cccccc}
+                \toprule
+                Ativ. & $ES$ & $EF$ & $LS$ & $LF$ & Folga\\
+                \midrule
+                \textcolor{red}{A} & 0 & 3 & 0 & 3 & \textbf{0}\\
+                B & 0 & 4 & 1 & 5 & 1\\
+                \textcolor{red}{C} & 3 & 5 & 3 & 5 & \textbf{0}\\
+                D & 3 & 8 & 4 & 9 & 1\\
+                \textcolor{red}{E} & 5 & 9 & 5 & 9 & \textbf{0}\\
+                \textcolor{red}{F} & 9 & 12 & 9 & 12 & \textbf{0}\\
+                \bottomrule
+            \end{tabular}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \small
+            \begin{itemize}
+                \item Duração mínima: \textbf{12 semanas}.
+                \item \textbf{Caminho crítico:} A--C--E--F (folga zero).
+                \item B e D podem atrasar até 1 semana sem atrasar o projeto.
+            \end{itemize}
+        \end{column}
+    \end{columns}
+    \vspace{0.2cm}
+    \begin{alertblock}{Leitura gerencial}
+        \footnotesize Acelerar B ou D \textbf{não} reduz o prazo; recursos extras devem ir para atividades críticas. O PERT trata durações aleatórias (três estimativas por atividade).
+    \end{alertblock}
+    {\footnotesize Folga $= LS - ES$. O caminho máximo só faz sentido em grafos sem circuitos (com circuitos positivos, seria ilimitado).}
+\end{frame}
+
+%% ===========================================================================
+\section[Árvore mínima]{Árvore geradora mínima}
+%% ===========================================================================
+
+\begin{frame}{Árvore geradora mínima (Seção 4.2.3)}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \small
+            Conectar \textbf{todos} os nós com custo total mínimo (cabos, dutos, redes elétricas rurais).
+            \begin{block}{Algoritmo de Kruskal}
+                \footnotesize
+                \begin{enumerate}
+                    \item Ordene as arestas por custo crescente.
+                    \item Percorra a lista: aceite a aresta se ela \textbf{não formar ciclo} com as já aceitas.
+                    \item Pare ao aceitar $n-1$ arestas.
+                \end{enumerate}
+            \end{block}
+            {\footnotesize Algoritmo guloso que garante o ótimo para este problema.}
+        \end{column}
+        \begin{column}{0.5\textwidth}
+            \centering
+            \begin{tikzpicture}[x=1cm,y=1cm]
+                \node[no] (1) at (0,1.2) {1}; \node[no] (2) at (2,2.2) {2}; \node[no] (3) at (2,0) {3};
+                \node[no] (4) at (4,1.6) {4}; \node[no] (5) at (4,-0.4) {5}; \node[no] (6) at (5.6,0.8) {6};
+                \draw[aresta] (1) -- node[peso] {6} (2); \draw[arestad] (1) -- node[peso] {3} (3);
+                \draw[arestad] (2) -- node[peso] {4} (3); \draw[arestad] (2) -- node[peso] {2} (4);
+                \draw[aresta] (3) -- node[peso, pos=0.35] {5} (4); \draw[aresta] (3) -- node[peso] {7} (5);
+                \draw[arestad] (4) -- node[peso] {4} (5); \draw[aresta] (4) -- node[peso] {8} (6);
+                \draw[arestad] (5) -- node[peso] {5} (6); \draw[aresta] (2) to[bend left=25] node[peso] {9} (6);
+            \end{tikzpicture}
+
+            \scriptsize
+            Ordem: (2,4)=2 \checkmark, (1,3)=3 \checkmark, (2,3)=4 \checkmark, (4,5)=4 \checkmark, (3,4)=5 \texttimes{} (ciclo 2-3-4), (5,6)=5 \checkmark.\\
+            \textbf{Custo total: 18.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section{Fluxos}
+%% ===========================================================================
+
+\begin{frame}{Fluxo a custo mínimo (Seção 4.2.4)}
+    \small
+    Cada nó $i$ tem $b_i$ (oferta se $b_i>0$, demanda se $b_i<0$, transbordo se $b_i=0$); cada arco tem custo $c_{ij}$ e capacidade $u_{ij}$.
+    \[
+    \begin{aligned}
+        \min\; & \sum_{(i,j)\in E} c_{ij}x_{ij}\\
+        \text{s.a.}\; & \sum_{j} x_{ij} - \sum_{k} x_{ki} = b_i, && i\in N \quad \text{(conservação)}\\
+        & 0 \le x_{ij} \le u_{ij}, && (i,j)\in E \quad \text{(capacidade)}
+    \end{aligned}
+    \]
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Casos particulares}
+                \scriptsize Transporte, transbordo, designação, caminho mínimo e fluxo máximo.
+            \end{block}
+        \end{column}
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Integralidade}
+                \scriptsize Se $b$ e $u$ são inteiros, existe solução ótima \textbf{inteira}.
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Fluxo máximo e corte mínimo}
+    \small
+    Maximizar o fluxo $v$ enviado de $s$ a $t$ respeitando as capacidades:
+    \[
+        \max\; v \quad \text{s.a.}\quad \sum_j x_{ij} - \sum_k x_{ki} = \begin{cases} v, & i=s\\ 0, & i\ne s,t\\ -v, & i=t\end{cases}, \qquad 0\le x_{ij}\le u_{ij}.
+    \]
+    \begin{block}{Conceitos do algoritmo de Ford e Fulkerson}
+        \footnotesize
+        \begin{itemize}
+            \item \textbf{Rede residual:} arco $(i,j)$ com capacidade restante $u_{ij}-x_{ij}$ e arco reverso $(j,i)$ com capacidade $x_{ij}$ (permite ``desfazer'' fluxo).
+            \item \textbf{Caminho aumentante:} caminho de $s$ a $t$ na rede residual; aumenta-se o fluxo pelo gargalo.
+            \item \textbf{Corte $(S,\bar S)$:} $s\in S$, $t\in\bar S$; capacidade = soma de $u_{ij}$ dos arcos de $S$ para $\bar S$.
+        \end{itemize}
+    \end{block}
+    \simplebox{\small \textbf{Teorema:} fluxo máximo = capacidade do corte mínimo (dualidade em redes).}
+\end{frame}
+
+\begin{frame}{Ford-Fulkerson: exemplo resolvido}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \centering
+            \begin{tikzpicture}[x=1cm,y=1cm]
+                \node[no] (s) at (0,0) {$s$}; \node[no] (a) at (1.8,1.3) {$a$}; \node[no] (b) at (1.8,-1.3) {$b$};
+                \node[no] (c) at (3.8,1.3) {$c$}; \node[no] (d) at (3.8,-1.3) {$d$}; \node[no] (t) at (5.4,0) {$t$};
+                \draw[arco] (s) -- node[peso] {9/10} (a); \draw[arco] (s) -- node[peso] {6/8} (b);
+                \draw[arco] (a) -- node[peso, pos=0.3] {0/2} (b); \draw[arcod] (a) -- node[peso] {6/6} (c);
+                \draw[arco] (a) -- node[peso, pos=0.3] {3/4} (d); \draw[arco] (b) -- node[peso] {6/7} (d);
+                \draw[arcod] (d) -- node[peso, pos=0.4] {3/3} (c); \draw[arco] (c) -- node[peso] {9/9} (t);
+                \draw[arcod] (d) -- node[peso] {6/6} (t);
+                \draw[dashed, red, thick] (3.0,2.0) .. controls (2.9,0) .. (4.7,-2.1);
+                \node[font=\tiny, red] at (2.75,2.15) {corte mínimo};
+            \end{tikzpicture}
+
+            {\scriptsize rótulo: fluxo / capacidade}
+        \end{column}
+        \begin{column}{0.5\textwidth}
+            \scriptsize
+            \textbf{Caminhos aumentantes:}
+            \begin{enumerate}
+                \item $s$--$a$--$c$--$t$: gargalo 6;
+                \item $s$--$b$--$d$--$t$: gargalo 6;
+                \item $s$--$a$--$d$--$c$--$t$: gargalo 3.
+            \end{enumerate}
+            Não há mais caminho aumentante: alcançáveis a partir de $s$ na rede residual: $S=\{s,a,b,d\}$.
+            \begin{exampleblock}{Resultado}
+                \scriptsize Fluxo máximo $v^*=$ \textbf{15}.\\
+                Corte: $(a,c)+(d,c)+(d,t) = 6+3+6 = 15$.
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+    {\footnotesize \textbf{Gargalo:} para aumentar a vazão, é preciso ampliar algum arco do corte mínimo; ampliar $s$--$a$ não adianta.}
+\end{frame}
+
+%% ===========================================================================
+\section[Simplex redes]{Simplex para redes}
+%% ===========================================================================
+
+\begin{frame}{Método simplex para redes (Seção 4.3)}
+    \small
+    \begin{block}{Propriedade fundamental}
+        Em um problema de fluxo a custo mínimo (rede conexa, $\sum_i b_i = 0$), toda \textbf{base} corresponde a uma \textbf{árvore geradora}: os arcos básicos formam uma árvore e os fluxos são obtidos por simples somas e subtrações.
+    \end{block}
+    \begin{itemize}
+        \item \textbf{Potenciais nodais} $u_i$ (variáveis duais): $u_i - u_j = c_{ij}$ nos arcos da árvore (fixando $u_1=0$).
+        \item \textbf{Custo reduzido} de arco fora da árvore: $\bar{c}_{ij} = c_{ij} - u_i + u_j$ (convenção adotada nesta aula).
+        \item Se $\bar{c}_{ij}\ge 0$ para todo arco não básico (sem capacidade), a solução é ótima.
+        \item Senão, o arco com $\bar{c}_{ij}<0$ entra e forma um \textbf{ciclo} com a árvore; o fluxo é deslocado no ciclo até que um arco zere e saia.
+    \end{itemize}
+    {\footnotesize Nenhuma inversão de matriz: tudo é feito sobre a árvore --- daí a enorme eficiência.}
+\end{frame}
+
+\begin{frame}{Simplex para redes: exemplo resolvido}
+    \begin{columns}[T]
+        \begin{column}{0.4\textwidth}
+            \centering
+            \begin{tikzpicture}[x=1cm,y=1cm]
+                \node[no] (1) at (0,0) {1}; \node[no] (2) at (1.6,1.2) {2}; \node[no] (3) at (1.6,-1.2) {3}; \node[no] (4) at (3.2,0) {4};
+                \node[font=\tiny, left=1pt of 1] {$+4$}; \node[font=\tiny, right=1pt of 4] {$-4$};
+                \draw[arco] (1) -- node[peso] {2} (2); \draw[arco] (1) -- node[peso] {4} (3); \draw[arco] (2) -- node[peso] {1} (3);
+                \draw[arco] (2) -- node[peso] {5} (4); \draw[arco] (3) -- node[peso] {2} (4);
+            \end{tikzpicture}
+
+            {\scriptsize custos nos arcos; oferta/demanda nos nós}
+        \end{column}
+        \begin{column}{0.6\textwidth}
+            \scriptsize
+            \textbf{Árvore inicial} $\{(1,3),(2,3),(3,4)\}$: fluxos $4,0,4$; custo 24.\\
+            Potenciais ($u_1=0$): $u_3=-4$, $u_2=-3$, $u_4=-6$.\\
+            Custos reduzidos: $\bar c_{12} = 2-0-3 = \mathbf{-1}$; \; $\bar c_{24} = 5+3-6 = 2$.\\[3pt]
+            \textbf{Entra $(1,2)$}; ciclo 1$\to$2$\to$3 contra 1$\to$3: desloca-se $\theta=4$; \textbf{sai $(1,3)$}.\\[3pt]
+            \textbf{Nova árvore} $\{(1,2),(2,3),(3,4)\}$: fluxos $4,4,4$; custo \textbf{20}.\\
+            Potenciais: $u_2=-2$, $u_3=-3$, $u_4=-5$; \; $\bar c_{13} = 1$, $\bar c_{24} = 2$ $\Rightarrow$ \textbf{ótimo}.
+        \end{column}
+    \end{columns}
+    \vspace{0.2cm}
+    \successbox{\small Rota ótima de envio: 1--2--3--4 (custo 5 por unidade); a melhora de 4 unidades $\times$ 1 coincide com $|\bar c_{12}|\cdot\theta$.}
+\end{frame}
+
+%% ===========================================================================
+\section[Python]{Implementação}
+%% ===========================================================================
+
+\begin{frame}[fragile]{Redes em Python (NetworkX)}
+\begin{lstlisting}[language=Python, basicstyle=\ttfamily\scriptsize]
+import networkx as nx
+G = nx.DiGraph()
+G.add_weighted_edges_from([(1,2,4),(1,3,2),(3,2,1),(2,4,5),(3,4,8),
+                           (3,5,10),(4,5,2),(4,6,6),(5,6,3)])
+d, cam = nx.single_source_dijkstra(G, 1)
+print(d[6], cam[6])                         # 13 [1, 3, 2, 4, 5, 6]
+
+F = nx.DiGraph()
+for u, v, c in [("s","a",10),("s","b",8),("a","b",2),("a","c",6),("a","d",4),
+                ("b","d",7),("d","c",3),("c","t",9),("d","t",6)]:
+    F.add_edge(u, v, capacity=c)
+v, fluxo = nx.maximum_flow(F, "s", "t")
+print(v)                                    # 15
+print(nx.minimum_cut_value(F, "s", "t"))    # 15 (teorema fluxo max = corte min)
+\end{lstlisting}
+\vspace{-0.2cm}
+{\footnotesize \textbf{Leitura:} \texttt{single\_source\_dijkstra} devolve distâncias e caminhos; \texttt{maximum\_flow} devolve o valor e o fluxo em cada arco. Para custo mínimo: \texttt{nx.min\_cost\_flow} (atributos \texttt{demand} e \texttt{weight}).}
+\end{frame}
+
+%% ===========================================================================
+\section[Síntese]{Limitações e síntese}
+%% ===========================================================================
+
+\begin{frame}{Limitações e cuidados}
+    \small
+    \begin{itemize}
+        \item Dijkstra exige comprimentos \textbf{não negativos}; com custos negativos use Ford (e verifique circuitos negativos).
+        \item CPM supõe durações determinísticas; incertezas exigem PERT ou simulação.
+        \item A integralidade automática \textbf{se perde} ao acrescentar restrições laterais (ex.: orçamento, limite de saltos).
+        \item Redes reais variam no tempo (trânsito, falhas de linhas): dados devem ser atualizados.
+    \end{itemize}
+    \alertbox{\small Reconhecer uma estrutura de rede dentro de um modelo maior é uma habilidade valiosa: permite usar algoritmos muito mais rápidos.}
+\end{frame}
+
+\begin{frame}{Síntese: pontos-chave}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Caminhos e árvores}
+                \scriptsize
+                \begin{itemize}
+                    \item Dijkstra: rótulos permanentes ($c\ge0$).
+                    \item Ford: correção de rótulos (negativos).
+                    \item Floyd: todos os pares, $O(n^3)$.
+                    \item CPM: caminho máximo = prazo; folga zero = crítico.
+                    \item Kruskal: árvore geradora mínima.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Fluxos}
+                \scriptsize
+                \begin{itemize}
+                    \item Conservação: sai $-$ entra $= b_i$.
+                    \item Fluxo máximo = corte mínimo.
+                    \item Base = árvore geradora.
+                    \item $\bar c_{ij}=c_{ij}-u_i+u_j$.
+                    \item Dados inteiros $\Rightarrow$ fluxos inteiros.
+                \end{itemize}
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Roteiro de estudo e exercícios recomendados}
+    \small
+    \begin{itemize}
+        \item \textbf{Leitura:} Arenales et al. (2011), Seções 4.1--4.3.
+        \item \textbf{Exercícios do livro (Seção 4.4):}
+        \begin{itemize}\scriptsize
+            \item Caminhos mínimos e máximos (Dijkstra, Ford, Floyd): 4.1 a 4.4;
+            \item Identificação e modelagem de redes: 4.5 e 4.6;
+            \item Aplicações e problemas de fluxo, designação e transporte: 4.7 a 4.13.
+        \end{itemize}
+        \item \textbf{Prática:} refaça o Dijkstra a partir do nó 3 e o Ford-Fulkerson escolhendo outra ordem de caminhos aumentantes (o valor final deve ser 15).
+        \item \textbf{Computacional:} modele o transporte do Cap. 2 com \texttt{nx.min\_cost\_flow} e compare com o PuLP.
+    \end{itemize}
+\end{frame}
+
+%% ---------------------------------------------------------------------------
+% Reference frames
+\section{Referências}
+
+\begin{frame}[allowframebreaks]
+    \frametitle{Referências}
+    \nocite{ahuja1993,hillier2013,taha2008}
+    \printbibliography[heading=none]
+\end{frame}
+
+%% ---------------------------------------------------------------------------
+% Final frame
+\section{Fim}
+\begin{frame}{}
+    \centering
+    \huge{\textbf{\example{Obrigado(a) pela Atenção!}}}
+
+    \vspace{1cm}
+
+    \Large{\textbf{Contato:}}
+    \newline
+    \vspace*{0.5cm}
+    \large{\email{julio.peixoto@unifor.br}}
+\end{frame}
+
+\end{document}

@@ -1,0 +1,84 @@
+<!--
+  Modelo de laboratório. Copie para laboratorios/modulos/<id>/index.html, ajuste os
+  caminhos do tópico e do notebook, escreva lab.js e marque o módulo como "pronto"
+  em laboratorios/modulos.json. Elementos exigidos (conferidos por tests/validacao/test_site.py):
+  .conceito, #controles, .painel.equacoes, #narracao, #resultado, .painel.relacionados e a entrada de dados.
+-->
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TÍTULO DO LABORATÓRIO — Laboratórios de Otimização Linear</title>
+<meta name="description" content="Resumo do laboratório.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../css/base.css">
+<link rel="stylesheet" href="../../css/lab.css">
+<script defer src="../../assets/vendor/katex/katex.min.js"></script>
+<script type="module" src="../../js/ui/pagina.js"></script>
+<script type="module" src="lab.js"></script>
+</head>
+<body>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+<header class="topo">
+ <div class="topo__barra">
+  <a class="topo__marca" href="../../index.html">Laboratórios <small>Otimização Linear · UNIFOR</small></a>
+  <button class="topo__menu" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+  <nav id="menu" aria-label="Navegação">
+   <ul>
+    <li><a href="../../index.html">Todos os laboratórios</a></li>
+    <li><a href="../../../aulas/parte-2-otimizacao-linear/txx-resolucao-grafica/README.md">Tópico OTL-Txx</a></li>
+    <li><a href="../../../README.md">Portal da disciplina</a></li>
+   </ul>
+  </nav>
+ </div>
+</header>
+<main id="conteudo">
+ <p class="migalhas"><a href="../../index.html">Laboratórios</a> › OTL-Txx</p>
+ <div class="lab-cabecalho">
+  <h1>TÍTULO DO LABORATÓRIO</h1>
+  <span class="etiqueta">OTL-Txx · Seção x.y</span>
+ </div>
+ <!-- 1. Explicação do conceito (2 a 4 frases; equações com data-tex) -->
+ <div class="conceito">
+  <p>Explique o conceito. Ex.: <span data-tex="\hat{x}_B = B^{-1}b"></span>.</p>
+ </div>
+ <div class="lab-grade">
+  <div>
+   <!-- 2. Entrada de dados (textarea/input; erros em #erro) -->
+   <section class="painel" aria-labelledby="dados-titulo">
+    <h2 id="dados-titulo">Dados</h2>
+    <label for="restricoes">Restrições</label>
+    <textarea id="restricoes" spellcheck="false"></textarea>
+    <p class="erro-entrada" id="erro" role="alert"></p>
+    <div class="linha-botoes"><button class="botao" type="button" id="resolver">Resolver</button></div>
+   </section>
+   <!-- 3. Equações principais -->
+   <section class="painel equacoes" aria-labelledby="eq-titulo">
+    <h2 id="eq-titulo">Equações</h2>
+    <div data-tex="\min\; c^T x \text{ s.a. } Ax = b,\ x \ge 0" data-display></div>
+   </section>
+  </div>
+  <div>
+   <!-- 4. Passo a passo: o Reprodutor preenche #controles; narre cada passo em #narracao -->
+   <div class="controles" id="controles"></div>
+   <div class="narracao" id="narracao" aria-live="polite"></div>
+   <!-- 5. Animação/simulação (SVG com title) -->
+   <svg class="figura" id="figura" role="img" aria-labelledby="fig-titulo"><title id="fig-titulo">Descreva a figura</title></svg>
+   <!-- 6. Explicação do resultado -->
+   <div class="resultado" id="resultado" aria-live="polite"></div>
+  </div>
+ </div>
+ <section class="painel relacionados" aria-labelledby="rel-titulo">
+  <h2 id="rel-titulo">Relação com o curso</h2>
+  <ul>
+   <li>Livro-base: Arenales et al. (2011), Seção 2.5.</li>
+   <li>Tópico: <a href="../../../aulas/parte-2-otimizacao-linear/txx-resolucao-grafica/README.md">OTL-Txx</a> (slides, exercícios e leituras).</li>
+   <li>Notebook Python equivalente: <a href="../../../python/topicos/txx/README.md">python/topicos/txx</a>.</li>
+  </ul>
+ </section>
+</main>
+<footer class="rodape"><div>Cálculos feitos no navegador pelo núcleo <code>laboratorios/js/nucleo/</code> (frações exatas no simplex e no <i>branch-and-bound</i>), validados contra o pacote Python <code>otimizacao</code>, HiGHS e NetworkX (<code>laboratorios/testes/</code>). Código sob licença MIT.</div></footer>
+</body>
+</html>

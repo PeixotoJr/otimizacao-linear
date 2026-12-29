@@ -1,0 +1,25 @@
+# Versões fixadas para reprodutibilidade (verificadas em 28/12/2026).
+# São as últimas versões compatíveis com Python 3.11, versão mínima da disciplina.
+# Atualize em conjunto e registre no CHANGELOG.
+
+# Núcleo científico
+numpy==2.4.6
+scipy==1.17.1
+pandas==3.1.2
+matplotlib==3.11.2
+networkx==3.6.1
+
+# Modelagem e solver (CBC embutido). Não migrar para PuLP 3.x/4.x sem
+# atualizar todos os exemplos: a API mudou.
+pulp==2.9.0
+
+# Notebooks
+jupyter==1.1.1
+
+# Portal (scripts/construir_site.py: Markdown -> HTML)
+markdown==3.11.5
+
+# Qualidade e testes
+pytest==9.2.0
+ruff==0.17.8
+nbmake==1.5.5

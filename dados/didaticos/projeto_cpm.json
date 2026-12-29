@@ -1,0 +1,46 @@
+{
+  "descricao": "Projeto com 6 atividades para o método do caminho crítico.",
+  "origem": "Criada para o curso (exemplo didático).",
+  "topicos": [
+    "T16"
+  ],
+  "unidades": {
+    "duracao": "semanas"
+  },
+  "atividades": {
+    "A": {
+      "duracao": 3,
+      "predecessoras": []
+    },
+    "B": {
+      "duracao": 4,
+      "predecessoras": []
+    },
+    "C": {
+      "duracao": 2,
+      "predecessoras": [
+        "A"
+      ]
+    },
+    "D": {
+      "duracao": 5,
+      "predecessoras": [
+        "A"
+      ]
+    },
+    "E": {
+      "duracao": 4,
+      "predecessoras": [
+        "B",
+        "C"
+      ]
+    },
+    "F": {
+      "duracao": 3,
+      "predecessoras": [
+        "D",
+        "E"
+      ]
+    }
+  }
+}

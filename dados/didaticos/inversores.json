@@ -1,0 +1,73 @@
+{
+  "descricao": "Exemplo-guia do curso: produção diária de dois modelos de inversores (A e B) com horas de montagem, horas de teste e placas especiais limitadas.",
+  "origem": "Criada para o curso (exemplo didático).",
+  "topicos": [
+    "T03",
+    "T04",
+    "T05",
+    "T06",
+    "T07",
+    "T10",
+    "T11",
+    "T12"
+  ],
+  "unidades": {
+    "variaveis": "unidades/dia",
+    "objetivo": "R$/dia",
+    "montagem": "h/dia",
+    "teste": "h/dia",
+    "placa": "unidades/dia"
+  },
+  "sentido": "max",
+  "variaveis": [
+    "x1",
+    "x2"
+  ],
+  "nomes_variaveis": {
+    "x1": "inversor A",
+    "x2": "inversor B"
+  },
+  "c": [
+    40,
+    30
+  ],
+  "restricoes": [
+    {
+      "nome": "montagem",
+      "coef": [
+        1,
+        1
+      ],
+      "tipo": "<=",
+      "rhs": 40
+    },
+    {
+      "nome": "teste",
+      "coef": [
+        2,
+        1
+      ],
+      "tipo": "<=",
+      "rhs": 60
+    },
+    {
+      "nome": "placa",
+      "coef": [
+        0,
+        1
+      ],
+      "tipo": "<=",
+      "rhs": 30
+    }
+  ],
+  "restricao_adicional": {
+    "nome": "fornecimento_A",
+    "coef": [
+      1,
+      0
+    ],
+    "tipo": "<=",
+    "rhs": 15,
+    "uso": "reotimização com dual simplex (T12)"
+  }
+}

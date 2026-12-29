@@ -1,0 +1,76 @@
+/* Layout dos laboratórios: painéis de dados, execução, visualização e resultado. */
+
+.lab-cabecalho { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.5rem 1rem; }
+.lab-cabecalho .etiqueta { font-size: 0.8rem; }
+
+.lab-grade {
+  display: grid; gap: 1.25rem;
+  grid-template-columns: minmax(18rem, 25rem) minmax(0, 1fr);
+  align-items: start;
+}
+@media (max-width: 960px) { .lab-grade { grid-template-columns: 1fr; } }
+.lab-grade > * { min-width: 0; }   /* permite que tabelas e figuras rolem em vez de alargar a página */
+.painel { min-width: 0; overflow-x: auto; }
+
+.painel {
+  border: 1px solid var(--borda); border-radius: var(--raio); background: var(--fundo);
+  padding: 1rem 1.1rem; box-shadow: var(--sombra);
+}
+.painel > h2 { margin-top: 0; font-size: 1.08rem; border: 0; padding: 0; }
+.painel + .painel { margin-top: 1rem; }
+
+.conceito { background: var(--fundo-alt); border-left: 4px solid var(--anil); padding: 0.75rem 1rem; border-radius: 0 var(--raio) var(--raio) 0; margin: 0.5rem 0 1rem; }
+.conceito p { margin: 0.35rem 0; }
+
+label { font-weight: 600; font-size: 0.92rem; color: var(--marinho); display: block; margin: 0.6rem 0 0.2rem; }
+input[type="text"], input[type="number"], select, textarea {
+  font: inherit; font-size: 0.95rem; width: 100%; padding: 0.4rem 0.55rem;
+  border: 1px solid #8a97b8; border-radius: 6px; background: #fff; color: var(--texto);
+}
+textarea { font-family: var(--mono); font-size: 0.9rem; min-height: 7rem; resize: vertical; }
+input[type="range"] { width: 100%; accent-color: var(--anil); }
+.ajuda { font-size: 0.85rem; color: var(--texto-suave); margin: 0.2rem 0 0; }
+.erro-entrada { color: var(--erro); font-weight: 600; font-size: 0.9rem; min-height: 1.2em; }
+
+.linha-botoes { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.8rem; }
+
+.controles {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem;
+  background: var(--gelo); border-radius: var(--raio); padding: 0.6rem 0.8rem; margin-bottom: 1rem;
+}
+.controles .velocidade { display: flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; color: var(--marinho); }
+.controles .velocidade label { margin: 0; }
+.controles .velocidade input { width: 8rem; }
+.controles output { font-variant-numeric: tabular-nums; font-size: 0.9rem; color: var(--marinho); margin-left: auto; }
+
+.narracao { min-height: 3.2rem; border-left: 4px solid var(--azul-claro); padding: 0.5rem 0.9rem; background: #fbfdff; margin-bottom: 1rem; }
+.narracao p { margin: 0.2rem 0; }
+
+.figura { width: 100%; height: auto; display: block; background: #fff; border: 1px solid var(--borda); border-radius: var(--raio); touch-action: none; }
+.figura text { font-family: var(--fonte); }
+
+/* tabela simplex */
+.tabela-simplex { font-variant-numeric: tabular-nums; margin: 0.5rem 0; }
+.tabela-simplex td, .tabela-simplex th { text-align: center; min-width: 3.2rem; }
+.tabela-simplex th:first-child, .tabela-simplex td:first-child { text-align: left; }
+.tabela-simplex tr.custos td { border-top: 2px solid var(--marinho); background: var(--fundo-alt); }
+.tabela-simplex td.coluna-entra, .tabela-simplex th.coluna-entra { background: #e8f0ff; }
+.tabela-simplex tr.linha-sai td { background: #fff4e0; }
+.tabela-simplex td.pivo { background: var(--destaque); outline: 2px solid var(--alerta); font-weight: 700; }
+.tabela-simplex td.clicavel { cursor: pointer; }
+.tabela-simplex td.clicavel:hover { outline: 2px dashed var(--anil); }
+.tabela-simplex td.negativo { color: var(--erro); font-weight: 600; }
+
+.resultado { border-radius: var(--raio); padding: 0.75rem 1rem; background: var(--fundo-alt); border: 1px solid var(--borda); margin-top: 1rem; }
+.resultado.otimo { background: #eef9f2; border-color: #a8d8bb; }
+.resultado.ilimitado, .resultado.infactivel { background: #fff3f2; border-color: #f0b4ae; }
+.resultado h3 { margin: 0 0 0.3rem; }
+
+.equacoes .katex-display { margin: 0.5rem 0; overflow-x: auto; overflow-y: hidden; }
+
+.relacionados ul { padding-left: 1.1rem; margin: 0.3rem 0; }
+
+.legenda { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; font-size: 0.85rem; color: var(--texto-suave); margin-top: 0.5rem; }
+.legenda span::before { content: ""; display: inline-block; width: 0.8rem; height: 0.8rem; border-radius: 3px; margin-right: 0.35rem; vertical-align: -0.1rem; background: var(--cor, #999); border: 1px solid rgb(15 23 51 / 35%); }
+
+.arvore-no { cursor: pointer; }

@@ -1,0 +1,41 @@
+{
+  "descricao": "Programação de metas sobre o exemplo-guia: lucro >= 1500 R$/dia e montagem <= 40 h (horas extras ao custo w R$/h); teste e placas rígidas.",
+  "origem": "Criada para o curso (exemplo didático).",
+  "topicos": [
+    "T09"
+  ],
+  "lucro": [
+    40,
+    30
+  ],
+  "meta_lucro": 1500,
+  "montagem": {
+    "coef": [
+      1,
+      1
+    ],
+    "meta": 40
+  },
+  "rigidas": [
+    {
+      "nome": "teste",
+      "coef": [
+        2,
+        1
+      ],
+      "rhs": 60
+    },
+    {
+      "nome": "placa",
+      "coef": [
+        0,
+        1
+      ],
+      "rhs": 30
+    }
+  ],
+  "custos_hora_extra": [
+    15,
+    50
+  ]
+}

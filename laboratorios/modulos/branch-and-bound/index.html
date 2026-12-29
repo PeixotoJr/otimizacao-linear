@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Branch-and-bound — Laboratórios de Otimização Linear</title>
+<meta name="description" content="Árvore de enumeração com podas por infactibilidade, limitante e integralidade, e as regiões de cada nó.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../css/base.css">
+<link rel="stylesheet" href="../../css/lab.css">
+<script defer src="../../assets/vendor/katex/katex.min.js"></script>
+<script type="module" src="../../js/ui/pagina.js"></script>
+<script type="module" src="lab.js"></script>
+</head>
+<body>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+<header class="topo">
+ <div class="topo__barra">
+  <a class="topo__marca" href="../../index.html">Laboratórios <small>Otimização Linear · UNIFOR</small></a>
+  <button class="topo__menu" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+  <nav id="menu" aria-label="Navegação">
+   <ul>
+    <li><a href="../../index.html">Todos os laboratórios</a></li>
+    <li><a href="../../../aulas/parte-3-otimizacao-inteira/t15-branch-and-bound-cortes/README.md">Tópico OTL-T15</a></li>
+    <li><a href="../../../README.md">Portal da disciplina</a></li>
+   </ul>
+  </nav>
+ </div>
+</header>
+<main id="conteudo">
+ <p class="migalhas"><a href="../../index.html">Laboratórios</a> › OTL-T15</p>
+ <div class="lab-cabecalho">
+  <h1>Branch-and-bound</h1>
+  <span class="etiqueta">OTL-T15 · Seção 3.9.1</span>
+ </div>
+ <div class="conceito">
+  <p>O <em>branch-and-bound</em> resolve a <strong>relaxação linear</strong> (sem exigir integralidade). Se a solução tem uma variável fracionária <span data-tex="x_j = \beta"></span>, o problema é dividido em dois: <span data-tex="x_j \le \lfloor \beta \rfloor"></span> e <span data-tex="x_j \ge \lceil \beta \rceil"></span>, que juntos contêm todas as soluções inteiras. Um nó é <strong>podado</strong> quando a relaxação é infactível, quando seu valor não supera a melhor solução inteira conhecida (<strong>incumbente</strong>, poda por limitante) ou quando a solução já é inteira (poda por integralidade).</p>
+ </div>
+ <div class="lab-grade">
+  <div>
+   <section class="painel" aria-labelledby="dados-titulo">
+    <h2 id="dados-titulo">Dados</h2>
+    <label for="exemplo">Exemplo</label>
+    <select id="exemplo">
+     <option value="slides">Problema dos slides (Cap. 3)</option>
+     <option value="estreito">Região estreita (muitas ramificações)</option>
+     <option value="infactivel">Relaxação factível, sem solução inteira</option>
+    </select>
+    <label for="objetivo">Função objetivo</label>
+    <input id="objetivo" type="text" spellcheck="false">
+    <label for="restricoes">Restrições (todas as variáveis inteiras e ≥ 0)</label>
+    <textarea id="restricoes" spellcheck="false"></textarea>
+    <p class="erro-entrada" id="erro" role="alert"></p>
+    <div class="linha-botoes"><button class="botao" type="button" id="resolver">Resolver</button></div>
+   </section>
+   <section class="painel equacoes" aria-labelledby="eq-titulo">
+    <h2 id="eq-titulo">Regras usadas</h2>
+    <ul>
+     <li>Busca em profundidade; o ramo <span data-tex="\le"></span> é explorado primeiro.</li>
+     <li>Ramifica na primeira variável fracionária.</li>
+     <li>Maximização: poda por limitante se <span data-tex="\bar z \le z_{\text{inc}}"></span>.</li>
+    </ul>
+   </section>
+  </div>
+  <div>
+   <div class="controles" id="controles"></div>
+   <div class="narracao" id="narracao" aria-live="polite"></div>
+   <svg class="figura" id="arvore" role="img" aria-labelledby="arv-titulo"><title id="arv-titulo">Árvore de enumeração</title></svg>
+   <div class="legenda"><span style="--cor:#e8f0ff">ramificado</span><span style="--cor:#d7f0e1">inteiro (incumbente)</span><span style="--cor:#fde2df">podado</span></div>
+   <svg class="figura" id="figura" role="img" aria-labelledby="fig-titulo"><title id="fig-titulo">Região do nó atual, pontos inteiros e solução da relaxação</title></svg>
+   <div class="resultado" id="resultado" aria-live="polite"></div>
+  </div>
+ </div>
+ <section class="painel relacionados" aria-labelledby="rel-titulo">
+  <h2 id="rel-titulo">Relação com o curso</h2>
+  <ul>
+   <li>Livro-base: Arenales et al. (2011), Seção 3.9.1.</li>
+   <li>Tópico: <a href="../../../aulas/parte-3-otimizacao-inteira/t15-branch-and-bound-cortes/README.md">OTL-T15</a> (slides, exercícios e leituras).</li>
+   <li>Notebook Python equivalente: <a href="../../../python/topicos/t15/README.md">python/topicos/t15</a>.</li>
+  </ul>
+ </section>
+</main>
+<footer class="rodape"><div>Cálculos feitos no navegador pelo núcleo <code>laboratorios/js/nucleo/</code> (frações exatas no simplex e no <i>branch-and-bound</i>), validados contra o pacote Python <code>otimizacao</code>, HiGHS e NetworkX (<code>laboratorios/testes/</code>). Código sob licença MIT.</div></footer>
+</body>
+</html>

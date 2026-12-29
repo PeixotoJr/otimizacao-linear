@@ -1,0 +1,928 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% PESQUISA OPERACIONAL -- AULA DO CAPÍTULO 3                                    %%
+%% Otimização discreta (Seções 3.1 a 3.11)                                       %%
+%% Livro-base: Arenales, Armentano, Morabito e Yanasse (2011)                    %%
+%% Template: UNIFOR (libs/unifor_format.cls) -- compilar com pdflatex + biber    %%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\documentclass{libs/unifor_format}
+% Inserting the preamble file with the packages
+\input{libs/preamble.tex}
+% Inserting the references file
+% Referências da disciplina (no template original, \bibliography{lib} carregava
+% a bibliografia de outra disciplina; removido para compilação autônoma)
+\addbibresource{libs/referencias_po.bib}
+\DeclareUnicodeCharacter{0301}{\'{e}}
+
+%% ---------------------------------------------------------------------------
+%% Pacotes adicionais desta aula (somente gráficos e tabelas; template intacto)
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,calc,fit,backgrounds,patterns}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
+\usepackage{booktabs}
+% O template redefine \emph (vermelho/negrito); títulos da bibliografia voltam ao itálico
+\AtBeginBibliography{\renewcommand{\emph}[1]{\textit{#1}}}
+
+% Title
+\title[PO -- Cap. 3: Otimização discreta]{\huge\textbf{Otimização Discreta}}
+% Subtitle
+\subtitle{Capítulo 3 -- Arenales et al. (2011) -- Seções 3.1 a 3.11}
+% Author of the presentation
+\author{Professor: Me. JÚLIO PEIXOTO }
+% Institute's Name
+\institute[UNIFOR]{
+    % email for contact
+    \normalsize{\email{julio.peixoto@unifor.br}}
+    \newline
+    % Department Name
+    \department{CCG - Centro de Gestão e Comunicação}
+    \newline
+    % university name
+    \unifor
+}
+% date of the presentation
+\date{\today}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Start Document of the Presentation                                           %%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{document}
+% insert the code style
+\input{libs/code_style}
+% Palavras-chave do algorithm2e em português
+\SetAlgorithmName{Algoritmo}{algoritmo}{Lista de algoritmos}
+\SetKwIF{Se}{SenaoSe}{Senao}{se}{então}{senão se}{senão}{fim}
+\SetKwFor{Enquanto}{enquanto}{faça}{fim}
+\SetKw{Pare}{pare}
+\SetAlFnt{\footnotesize}\SetAlCapFnt{\footnotesize}\SetAlCapNameFnt{\footnotesize}
+% (beamerposter: \textnormal reinicia o tamanho da fonte; por isso estilos redefinidos)
+\renewcommand{\KwSty}[1]{\textbf{#1}\unskip}\renewcommand{\ArgSty}[1]{#1\unskip}
+\SetKwInput{KwIn}{Entrada}\SetKwInput{KwOut}{Saída}
+
+%% ---------------------------------------------------------------------------
+% First frame (with tile, subtitle, ...)
+\begin{frame}{}
+    \maketitle
+\end{frame}
+
+%% ---------------------------------------------------------------------------
+\begin{frame}{Sumário}
+    \footnotesize
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \tableofcontents[sections={1-7},hideallsubsections]
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \tableofcontents[sections={8-13},hideallsubsections]
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section{Abertura}
+%% ===========================================================================
+
+\begin{frame}{Identificação da aula}
+    \begin{block}{Assunto}
+        Otimização discreta (\textit{Integer Programming}): modelagem com variáveis inteiras e binárias, problemas clássicos, complexidade e métodos de solução.
+    \end{block}
+    \small
+    \begin{itemize}
+        \item \textbf{Livro-base:} Arenales et al. (2011), Capítulo 3 \cite{arenales2011}.
+        \item \textbf{Seções:} 3.1--3.2 (introdução e relaxação), 3.3 (variáveis binárias), 3.4 (clássicos), 3.5 (logística), 3.6 (produção), 3.7 (complexidade), 3.8 (formulações), 3.9 (\textit{branch-and-bound} e cortes), 3.10 (pré-processamento), 3.11 (outros métodos).
+        \item \textbf{Duração prevista:} 2 encontros de 1h40 \quad \textbf{Nível:} intermediário.
+        \item \textbf{Computação:} Python complementar (PuLP/CBC).
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Objetivos de aprendizagem}
+    \small
+    \begin{enumerate}
+        \item \textbf{Identificar} quando a hipótese de fracionamento não vale e exige variáveis inteiras.
+        \item \textbf{Modelar} implicações lógicas, restrições disjuntivas e custos fixos com variáveis binárias.
+        \item \textbf{Formular} mochila, designação, cobertura, caixeiro-viajante, localização e programação da produção.
+        \item \textbf{Explicar} por que problemas NP-difíceis exigem métodos enumerativos ou heurísticos.
+        \item \textbf{Comparar} formulações pela qualidade da relaxação linear.
+        \item \textbf{Resolver} um problema inteiro por \textit{branch-and-bound} e \textbf{gerar} um corte de Gomory.
+    \end{enumerate}
+\end{frame}
+
+\begin{frame}{Pré-requisitos}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Do Capítulo 2}
+                \small
+                \begin{itemize}
+                    \item Modelagem linear e forma padrão.
+                    \item Resolução gráfica.
+                    \item Simplex em tabelas e dual simplex.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Matemática discreta}
+                \small
+                \begin{itemize}
+                    \item Lógica proposicional (e, ou, implica).
+                    \item Conjuntos, grafos e permutações.
+                    \item Noção de crescimento de funções.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Motivação: decisões indivisíveis}
+    \small
+    \begin{exampleblock}{Problemas reais de engenharia}
+        \begin{itemize}
+            \item \textbf{Abrir ou não} um centro de distribuição (sim/não).
+            \item \textbf{Quantos} caminhões, turbinas ou máquinas comprar (inteiro).
+            \item \textbf{Em que ordem} processar tarefas em uma máquina (sequenciamento).
+            \item \textbf{Qual rota} um veículo deve seguir para visitar clientes (roteamento).
+        \end{itemize}
+    \end{exampleblock}
+    \begin{itemize}
+        \item Arredondar a solução de um problema linear pode gerar soluções \textbf{infactíveis} ou \textbf{muito piores} que a ótima.
+        \item Variáveis binárias permitem modelar \textbf{lógica} (se, então, ou) dentro de modelos lineares.
+    \end{itemize}
+    \alertbox{O preço: problemas inteiros são, em geral, muito mais difíceis de resolver que os lineares.}
+\end{frame}
+
+%% ===========================================================================
+\section[Introdução]{Introdução e relaxação}
+%% ===========================================================================
+
+\begin{frame}{Classes de problemas discretos (Seção 3.1)}
+    \small
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Linear inteira (PLI)}
+                \[
+                \max\{c^Tx : Ax \le b,\; x\in\mathbb{Z}^n_{+}\}
+                \]
+            \end{block}
+            \begin{block}{Binária (0-1)}
+                \[
+                \max\{c^Tx : Ax \le b,\; x\in\{0,1\}^n\}
+                \]
+            \end{block}
+        \end{column}
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Inteira mista (PLIM)}
+                \[
+                \begin{aligned}
+                    \max\;& c^Tx + h^Ty\\
+                    \text{s.a.}\;& Ax + Gy \le b,\; x\in\mathbb{Z}^n_{+},\; y\in\mathbb{R}^p_{+}
+                \end{aligned}
+                \]
+            \end{block}
+            \begin{block}{Combinatória}
+                \small Escolher, entre um conjunto \textbf{finito} de soluções (subconjuntos, permutações, rotas), a de melhor valor.
+            \end{block}
+        \end{column}
+    \end{columns}
+    \vspace{0.1cm}
+    {\footnotesize \textit{Mixed-Integer Linear Programming} (MILP) é o termo usado pelos \textit{solvers} comerciais e livres.}
+\end{frame}
+
+\begin{frame}{Relaxação linear (Seção 3.2)}
+    \begin{columns}[T]
+        \begin{column}{0.54\textwidth}
+            \centering
+            \begin{tikzpicture}
+                \begin{axis}[width=6.6cm, height=5.4cm, xmin=0, xmax=5.6, ymin=0, ymax=5.6,
+                    axis lines=middle, xlabel={$x_1$}, ylabel={$x_2$}, xlabel style={at={(1,0)}, anchor=west}, ylabel style={at={(0,1)}, anchor=south},
+                    xtick={0,...,5}, ytick={0,...,5}, tick label style={font=\scriptsize}, clip=false]
+                    \addplot[fill=yellow!45, draw=blue_theme] coordinates {(0,0) (4.5,0) (3.75,1.25) (0,5)} -- cycle;
+                    \addplot[only marks, mark=*, mark size=1.3pt, gray] coordinates {(0,0)(1,0)(2,0)(3,0)(4,0)(0,1)(1,1)(2,1)(3,1)(0,2)(1,2)(2,2)(3,2)(0,3)(1,3)(2,3)(0,4)(1,4)(0,5)};
+                    \addplot[only marks, mark=square*, mark size=2.2pt, red] coordinates {(3.75,1.25)};
+                    \node[font=\tiny, anchor=west, fill=white, inner sep=1pt] at (axis cs:3.85,1.5) {LP: (3,75; 1,25), $z=23{,}75$};
+                    \addplot[only marks, mark=*, mark size=2.4pt, green_ufc] coordinates {(3,2)};
+                    \node[font=\tiny, anchor=west, fill=white, inner sep=1pt] at (axis cs:3.1,2.45) {PLI: (3; 2), $z=23$};
+                    \addplot[only marks, mark=x, mark size=3pt, red, very thick] coordinates {(4,1)};
+                \end{axis}
+            \end{tikzpicture}
+        \end{column}
+        \begin{column}{0.46\textwidth}
+            \scriptsize
+            \textbf{Exemplo didático:}
+            \[
+            \begin{aligned}
+                \max\; & z = 5x_1 + 4x_2\\
+                \text{s.a.}\; & x_1 + x_2 \le 5\\
+                & 10x_1 + 6x_2 \le 45\\
+                & x_1, x_2 \in \mathbb{Z}_{+}
+            \end{aligned}
+            \]
+            \begin{itemize}
+                \item \textbf{Relaxação linear:} remover a integralidade.
+                \item Seu ótimo é um \textbf{limitante superior} (máx.) para o PLI: $23 \le 23{,}75$.
+                \item Arredondar para $(4,1)$: \textbf{infactível} ($46>45$).
+                \item Truncar para $(3,1)$: $z=19$, longe do ótimo.
+            \end{itemize}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section[Binárias]{Modelagem com binárias}
+%% ===========================================================================
+
+\begin{frame}{Implicações e restrições ativadas (3.3.1--3.3.2)}
+    \small
+    \begin{block}{Variável contínua ligada a uma binária}
+        ``Se $x>0$ então $y=1$'':\quad $x \le M\,y$, \; $y\in\{0,1\}$, \; $M$ = limitante superior válido de $x$.
+    \end{block}
+    \begin{block}{Restrição ativada ou desativada}
+        ``Se $y=1$, então $g(x)\le b$ deve valer'':\quad $g(x) \le b + M(1-y)$.
+        \begin{itemize}\footnotesize
+            \item $y=1$: recupera $g(x)\le b$; \; $y=0$: a restrição fica \textbf{redundante} se $M \ge \max g(x) - b$.
+        \end{itemize}
+    \end{block}
+    \begin{exampleblock}{Exemplo: custo fixo de produção (Cap. 1)}
+        \footnotesize Custo $S\,y + c\,x$ com $x \le C\,y$: se a linha produz ($x>0$), paga o \textit{setup} $S$. $C$ = capacidade da linha.
+    \end{exampleblock}
+    {\footnotesize \textbf{Cuidado:} $M$ grande demais enfraquece a relaxação linear e causa problemas numéricos (Seção 3.10).}
+\end{frame}
+
+\begin{frame}{Disjunções e custos por partes (3.3.3--3.3.4)}
+    \small
+    \begin{block}{``Pelo menos uma'' de duas restrições}
+        \[
+            g_1(x) \le b_1 + M\,y, \qquad g_2(x) \le b_2 + M(1-y), \qquad y\in\{0,1\}.
+        \]
+        \footnotesize Uso típico: duas tarefas na mesma máquina --- \textbf{ou} $i$ antes de $j$, \textbf{ou} $j$ antes de $i$.
+    \end{block}
+    \begin{block}{Custo linear por partes (descontos por faixa)}
+        \footnotesize
+        Faixas $[0,u_1], (u_1,u_2], \dots$ com custos unitários $c_1, c_2, \dots$: escreva $x = \sum_k \delta_k$, com
+        \[
+            0\le \delta_k \le (u_k - u_{k-1})\,w_k, \qquad (u_k - u_{k-1})\,w_{k+1} \le \delta_k, \qquad w_{k+1} \le w_k,\; w_k\in\{0,1\}.
+        \]
+        A faixa $k+1$ só é usada se a faixa $k$ estiver cheia --- necessário quando o custo \textbf{não é convexo} (descontos).
+    \end{block}
+\end{frame}
+
+\begin{frame}{Relações lógicas e valores discretos}
+    \centering\small
+    \begin{tabular}{ll}
+        \toprule
+        \textbf{Relação lógica entre projetos $A, B, C$} & \textbf{Restrição linear}\\
+        \midrule
+        No máximo dois projetos & $y_A + y_B + y_C \le 2$\\
+        Exatamente um projeto & $y_A + y_B + y_C = 1$\\
+        Se $A$ então $B$ & $y_A \le y_B$\\
+        $A$ e $B$ são mutuamente exclusivos & $y_A + y_B \le 1$\\
+        $A$ ou $B$ (pelo menos um) & $y_A + y_B \ge 1$\\
+        $C$ só se $A$ \textbf{e} $B$ & $y_C \le y_A$, \; $y_C \le y_B$\\
+        \bottomrule
+    \end{tabular}
+    \vspace{0.25cm}
+    \begin{block}{Valores discretos}
+        \footnotesize Se $x$ só pode assumir $\{v_1, \dots, v_K\}$ (ex.: bitolas de cabos, potências de transformadores):
+        \[
+            x = \sum_{k=1}^{K} v_k z_k, \qquad \sum_{k=1}^{K} z_k = 1, \qquad z_k\in\{0,1\}.
+        \]
+    \end{block}
+\end{frame}
+
+%% ===========================================================================
+\section[Clássicos]{Problemas clássicos}
+%% ===========================================================================
+
+\begin{frame}{Problema da mochila 0-1 (Seção 3.4.1)}
+    \small
+    $n$ itens com peso $w_j$ e valor $v_j$; mochila de capacidade $W$; $x_j=1$ se o item $j$ é escolhido.
+    \[
+        \max \sum_{j=1}^{n} v_j x_j \quad \text{s.a.}\quad \sum_{j=1}^{n} w_j x_j \le W, \quad x_j\in\{0,1\}.
+    \]
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \centering\scriptsize
+            \textbf{Exemplo didático} ($W=15$)\\[2pt]
+            \begin{tabular}{cccccc}
+                \toprule
+                Item & 1 & 2 & 3 & 4 & 5\\
+                \midrule
+                $w_j$ & 7 & 5 & 4 & 3 & 6\\
+                $v_j$ & 28 & 20 & 15 & 9 & 21\\
+                $v_j/w_j$ & 4,0 & 4,0 & 3,75 & 3,0 & 3,5\\
+                \bottomrule
+            \end{tabular}
+        \end{column}
+        \begin{column}{0.5\textwidth}
+            \scriptsize
+            \begin{itemize}
+                \item \textbf{Relaxação} (ordem de $v_j/w_j$): itens 1, 2 e $\tfrac{3}{4}$ do item 3 $\Rightarrow$ 59,25.
+                \item \textbf{Ótimo inteiro:} itens 1, 2, 4 (peso 15) $\Rightarrow$ \textbf{57}.
+                \item Guloso pela razão: 1, 2 e depois só cabe o 4 $\Rightarrow$ 57 (aqui coincide; em geral, não).
+            \end{itemize}
+        \end{column}
+    \end{columns}
+    \vspace{0.15cm}
+    {\footnotesize Aplicações: orçamento de capital, carregamento de contêineres, seleção de projetos de P\&D.}
+\end{frame}
+
+\begin{frame}{Corte e designação (Seções 3.4.2 e 3.4.3)}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Corte com padrões inteiros}
+                \footnotesize
+                $a_{ij}$: peças do tipo $i$ no padrão $j$; $d_i$: demanda (unidades); $x_j\in\mathbb{Z}_+$: objetos cortados no padrão $j$.
+                \[
+                    \min \sum_j x_j \;\;\text{s.a.}\;\; \sum_j a_{ij}x_j \ge d_i
+                \]
+                Número de padrões cresce explosivamente $\Rightarrow$ geração de colunas e heurísticas de arredondamento.
+            \end{block}
+        \end{column}
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Designação}
+                \footnotesize
+                $x_{ij}=1$ se a tarefa $j$ é designada ao recurso $i$.
+                \[
+                \begin{aligned}
+                    \min\; & \textstyle\sum_i\sum_j c_{ij}x_{ij}\\
+                    \text{s.a.}\; & \textstyle\sum_j x_{ij} = 1 \;\;\forall i\\
+                    & \textstyle\sum_i x_{ij} = 1 \;\;\forall j, \quad x_{ij}\in\{0,1\}
+                \end{aligned}
+                \]
+                A relaxação linear já tem solução inteira (matriz totalmente unimodular).
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Cobertura, partição e empacotamento (Seção 3.4.4)}
+    \small
+    Conjunto de elementos $i$ (bairros, voos, tarefas) e subconjuntos $j$ (bases, escalas, padrões) com custo $c_j$; $a_{ij}=1$ se $j$ contém $i$.
+    \begin{center}
+        \footnotesize
+        \begin{tabular}{lcl}
+            \toprule
+            \textbf{Problema} & \textbf{Restrição} & \textbf{Interpretação}\\
+            \midrule
+            Cobertura (\textit{covering}) & $\sum_j a_{ij}y_j \ge 1$ & cada elemento atendido ao menos uma vez\\
+            Partição (\textit{partitioning}) & $\sum_j a_{ij}y_j = 1$ & exatamente uma vez (escalas de tripulação)\\
+            Empacotamento (\textit{packing}) & $\sum_j a_{ij}y_j \le 1$ & no máximo uma vez (sem conflitos)\\
+            \bottomrule
+        \end{tabular}
+    \end{center}
+    {\footnotesize Objetivo: $\min \sum_j c_jy_j$ (cobertura, partição) ou $\max \sum_j c_jy_j$ (empacotamento), com\\ $y_j\in\{0,1\}$.}
+\end{frame}
+
+\begin{frame}{Cobertura: bases de ambulâncias (exemplo didático)}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \centering\scriptsize
+            \begin{tabular}{cccl}
+                \toprule
+                Base & Custo & & Bairros atendidos em 8 min\\
+                \midrule
+                A & 4 & & 1, 2\\
+                B & 3 & & 1, 3, 4\\
+                C & 3 & & 2, 4, 5\\
+                D & 4 & & 3, 5, 6\\
+                E & 2 & & 4, 6\\
+                \bottomrule
+            \end{tabular}
+        \end{column}
+        \begin{column}{0.52\textwidth}
+            \scriptsize
+            \[
+            \begin{aligned}
+                \min\; & 4y_A + 3y_B + 3y_C + 4y_D + 2y_E\\
+                \text{s.a.}\; & y_A + y_B \ge 1 \;\;(\text{bairro 1})\\
+                & y_A + y_C \ge 1 \;\;(2)\\
+                & y_B + y_D \ge 1 \;\;(3)\\
+                & y_B + y_C + y_E \ge 1 \;\;(4)\\
+                & y_C + y_D \ge 1 \;\;(5)\\
+                & y_D + y_E \ge 1 \;\;(6), \quad y\in\{0,1\}^5
+            \end{aligned}
+            \]
+        \end{column}
+    \end{columns}
+    \begin{exampleblock}{Solução ótima (enumeração/\textit{solver})}
+        \footnotesize Abrir \textbf{B, C e E}: custo \textbf{8}. Escolher o menor número de bases não basta: há cinco coberturas com 3 bases, com custos 8, 10, 10, 11 e 11.
+    \end{exampleblock}
+\end{frame}
+
+\begin{frame}{Problema do caixeiro-viajante (Seção 3.4.5)}
+    \footnotesize
+    Visitar $n$ cidades exatamente uma vez e voltar à origem com custo mínimo. $x_{ij}=1$ se o arco $(i,j)$ é usado.
+    \[
+    \begin{aligned}
+        \min\; & \sum_{i}\sum_{j\ne i} c_{ij}x_{ij}\\
+        \text{s.a.}\; & \textstyle\sum_{j\ne i} x_{ij} = 1 \;\;\forall i, \qquad \sum_{i\ne j} x_{ij} = 1 \;\;\forall j \qquad \text{(designação)}\\
+        & \textstyle\sum_{i\in S}\sum_{j\in S,\, j\ne i} x_{ij} \le |S| - 1, \quad S\subset\{1,\dots,n\},\; 2\le|S|\le n-1 \qquad \text{(subrotas)}\\
+        & x_{ij}\in\{0,1\}.
+    \end{aligned}
+    \]
+    \begin{itemize}
+        \item Há um número \textbf{exponencial} de restrições de subrota: são incluídas sob demanda (planos de corte).
+        \item Alternativa compacta (Miller-Tucker-Zemlin): $u_i - u_j + n\,x_{ij} \le n-1$, $i,j=2,\dots,n$, $i\ne j$.
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{PCV: subrotas na prática (resolução própria)}
+    \begin{columns}[T]
+        \begin{column}{0.42\textwidth}
+            \centering\scriptsize
+            \textbf{Distâncias (km)}\\[2pt]
+            \begin{tabular}{c|ccccc}
+                & 1 & 2 & 3 & 4 & 5\\
+                \hline
+                1 & -- & 14 & 10 & 9 & 12\\
+                2 & 14 & -- & 2 & 11 & 8\\
+                3 & 10 & 2 & -- & 13 & 7\\
+                4 & 9 & 11 & 13 & -- & 3\\
+                5 & 12 & 8 & 7 & 3 & --\\
+            \end{tabular}
+        \end{column}
+        \begin{column}{0.58\textwidth}
+            \scriptsize
+            \begin{enumerate}
+                \item Só designação: custo 28, subrotas $\{2,3\}$ e $\{1,5,4\}$.
+                \item Corte para $S=\{2,3\}$: custo 32, subrotas $\{1,2,3\}$ e $\{4,5\}$.
+                \item Corte para $S=\{4,5\}$: custo 32, rota \textbf{1--3--2--5--4--1}.
+            \end{enumerate}
+        \end{column}
+    \end{columns}
+    \vspace{0.1cm}
+    \centering
+    \begin{tikzpicture}[c/.style={circle, draw=blue_theme, very thick, fill=white, inner sep=1.5pt, font=\scriptsize}, a/.style={-{Stealth[length=2mm]}, thick, red}]
+        \node[c] (1) at (0,0) {1}; \node[c] (3) at (1.8,0.8) {3}; \node[c] (2) at (3.6,0.8) {2}; \node[c] (5) at (3.6,-0.8) {5}; \node[c] (4) at (1.8,-0.8) {4};
+        \draw[a] (1) -- node[above, font=\tiny, text=black] {10} (3); \draw[a] (3) -- node[above, font=\tiny, text=black] {2} (2); \draw[a] (2) -- node[right, font=\tiny, text=black] {8} (5);
+        \draw[a] (5) -- node[below, font=\tiny, text=black] {3} (4); \draw[a] (4) -- node[below, font=\tiny, text=black] {9} (1);
+        \node[font=\scriptsize, anchor=west] at (4.3,0) {Rota ótima: $10+2+8+3+9 = $ \textbf{32 km}};
+    \end{tikzpicture}
+\end{frame}
+
+\begin{frame}{Problema do carteiro chinês (Seção 3.4.6)}
+    \small
+    \begin{itemize}
+        \item Percorrer \textbf{todas as ruas} (arestas) ao menos uma vez e voltar à origem com distância mínima: coleta de lixo, leitura de medidores, inspeção de linhas.
+        \item Se todos os nós têm grau par (grafo euleriano), existe um circuito que passa \textbf{uma única vez} por cada aresta.
+        \item Caso contrário, é preciso \textbf{repetir} arestas: emparelhar os nós de grau ímpar com custo mínimo de caminhos.
+    \end{itemize}
+    \begin{block}{Modelo (grafo não orientado)}
+        \footnotesize
+        $x_e\in\mathbb{Z}_+$: número de \textbf{repetições} da aresta $e$; para cada nó $i$, o grau total deve ser par:
+        \[
+            \min \sum_e c_e x_e \quad \text{s.a.}\quad \sum_{e\in\delta(i)} (1 + x_e) = 2\,k_i, \;\; k_i\in\mathbb{Z}_+, \;\forall i.
+        \]
+    \end{block}
+    {\footnotesize Versão não orientada é polinomial; com ruas de mão única e mão dupla misturadas, torna-se difícil.}
+\end{frame}
+
+%% ===========================================================================
+\section[Logística]{Logística}
+%% ===========================================================================
+
+\begin{frame}{Roteamento de veículos (Seção 3.5.1)}
+    \small
+    Frota de $K$ veículos de capacidade $Q$ no depósito 0; clientes $i=1,\dots,n$ com demanda $d_i$. $x_{ij}=1$ se um veículo vai de $i$ a $j$.
+    \[
+    \begin{aligned}
+        \min\; & \textstyle\sum_i\sum_j c_{ij}x_{ij}\\
+        \text{s.a.}\; & \textstyle\sum_{j} x_{ij} = 1, \quad \sum_{i} x_{ij} = 1 && \text{(cada cliente visitado uma vez)}\\
+        & \textstyle\sum_{j} x_{0j} = K && \text{(rotas saindo do depósito)}\\
+        & \textstyle\sum_{i\notin S}\sum_{j\in S} x_{ij} \ge \left\lceil \frac{\sum_{i\in S} d_i}{Q} \right\rceil, \;\; \forall S\subseteq\{1,\dots,n\} && \text{(capacidade e subrotas)}\\
+        & x_{ij}\in\{0,1\}.
+    \end{aligned}
+    \]
+    \alertbox{\small Generaliza o caixeiro-viajante. Variantes: janelas de tempo, frota heterogênea, coleta e entrega.}
+\end{frame}
+
+\begin{frame}{Localização de facilidades (Seção 3.5.2)}
+    \small
+    Locais candidatos $i$ com custo fixo $f_i$ e capacidade $Q_i$; clientes $j$ com demanda $d_j$; $c_{ij}$ custo de atender todo o cliente $j$ a partir de $i$.
+    \begin{itemize}
+        \item $y_i=1$ se a facilidade $i$ é aberta; $x_{ij}\in[0,1]$: fração da demanda de $j$ atendida por $i$.
+    \end{itemize}
+    \[
+    \begin{aligned}
+        \min\; & \textstyle\sum_i f_iy_i + \sum_i\sum_j c_{ij}x_{ij}\\
+        \text{s.a.}\; & \textstyle\sum_i x_{ij} = 1 \;\;\forall j && \text{(demanda atendida)}\\
+        & \textstyle\sum_j d_jx_{ij} \le Q_i\,y_i \;\;\forall i && \text{(capacidade, só se aberta)}\\
+        & x_{ij} \le y_i \;\;\forall i,j && \text{(desigualdade forte, Seção 3.8)}\\
+        & y_i\in\{0,1\},\;\; x_{ij}\ge 0.
+    \end{aligned}
+    \]
+    {\footnotesize Sem capacidade ($Q_i$ ilimitado): problema de localização não capacitado; variante clássica: $p$-medianas.}
+\end{frame}
+
+%% ===========================================================================
+\section[Produção]{Problemas de produção}
+%% ===========================================================================
+
+\begin{frame}{Lotes com capacidade (Seções 3.6.1--3.6.2)}
+    \small
+    Itens $i$, períodos $t$; $d_{it}$ demanda, $s_i$ custo de preparação, $h_i$ custo de estoque, $b_i$ tempo unitário, $st_i$ tempo de preparação, $C_t$ capacidade.
+    \[
+    \begin{aligned}
+        \min\; & \textstyle\sum_i\sum_t \big(s_i\,y_{it} + h_i\,I_{it}\big)\\
+        \text{s.a.}\; & I_{i,t-1} + x_{it} - I_{it} = d_{it} && \forall i,t\\
+        & \textstyle\sum_i \big(b_i\,x_{it} + st_i\,y_{it}\big) \le C_t && \forall t\\
+        & x_{it} \le M_{it}\,y_{it}, \quad M_{it} = \min\Big\{\tfrac{C_t - st_i}{b_i},\; \textstyle\sum_{\tau\ge t} d_{i\tau}\Big\} && \forall i,t\\
+        & x_{it}, I_{it}\ge 0,\;\; y_{it}\in\{0,1\}.
+    \end{aligned}
+    \]
+    \simplebox{\small Generaliza o exemplo MRP do Capítulo 1. Tempo de preparação consome capacidade: o \textit{trade-off} \textit{setup} $\times$ estoque fica ainda mais forte.}
+\end{frame}
+
+\begin{frame}{Programação em uma máquina (Seção 3.6.3)}
+    \small
+    Tarefas $j$ com tempo $p_j$ e peso $w_j$; $C_j$ = instante de término. Minimizar $\sum_j w_jC_j$.
+    \begin{block}{Modelo disjuntivo}
+        \footnotesize
+        $y_{ij}=1$ se $i$ precede $j$:\quad
+        $C_j \ge C_i + p_j - M(1-y_{ij})$, \quad $C_i \ge C_j + p_i - M\,y_{ij}$, \quad $C_j \ge p_j$.
+    \end{block}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \centering\scriptsize
+            \begin{tabular}{ccccc}
+                \toprule
+                Tarefa & J1 & J2 & J3 & J4\\
+                \midrule
+                $p_j$ (h) & 3 & 2 & 4 & 1\\
+                $w_j$ & 2 & 1 & 4 & 3\\
+                $w_j/p_j$ & 0,67 & 0,50 & 1,00 & 3,00\\
+                \bottomrule
+            \end{tabular}
+        \end{column}
+        \begin{column}{0.52\textwidth}
+            \scriptsize
+            \textbf{Regra WSPT} (maior $w_j/p_j$ primeiro) é ótima para este problema:\\
+            sequência J4, J3, J1, J2; $C=(1, 5, 8, 10)$;\\
+            $\sum w_jC_j = 3(1)+4(5)+2(8)+1(10) = $ \textbf{49}.
+        \end{column}
+    \end{columns}
+    \vspace{0.15cm}
+    \centering
+    \begin{tikzpicture}[x=0.95cm, y=0.5cm]
+        \foreach \a/\b/\n/\c in {0/1/J4/green_ufc, 1/5/J3/blue_theme, 5/8/J1/red, 8/10/J2/gray}{
+            \fill[\c!40] (\a,0) rectangle (\b,1); \draw (\a,0) rectangle (\b,1); \node[font=\tiny] at ({(\a+\b)/2},0.5) {\n};}
+        \foreach \t in {0,1,5,8,10}{\node[font=\tiny, below] at (\t,0) {\t};}
+    \end{tikzpicture}
+\end{frame}
+
+\begin{frame}{Outros problemas de programação (3.6.4)}
+    \small
+    \begin{itemize}
+        \item \textbf{Máquinas paralelas:} designar e sequenciar tarefas para minimizar o \textit{makespan}.
+        \item \textbf{\textit{Flow shop} e \textit{job shop}:} cada tarefa passa por várias máquinas (rotas iguais ou distintas).
+        \item \textbf{Projetos com recursos limitados:} precedências + capacidade de equipes.
+        \item \textbf{Horários e escalas:} turnos de trabalho, grade escolar, tabelas de campeonatos.
+    \end{itemize}
+    \alertbox{\small A maioria desses problemas é NP-difícil: instâncias reais são resolvidas por \textit{branch-and-bound} com bons limitantes ou por heurísticas.}
+\end{frame}
+
+%% ===========================================================================
+\section[Complexidade]{Complexidade e formulações}
+%% ===========================================================================
+
+\begin{frame}{Complexidade computacional (Seção 3.7)}
+    \small
+    \begin{itemize}
+        \item Algoritmo \textbf{eficiente}: número de operações limitado por um \textbf{polinômio} no tamanho da instância.
+        \item Classe \textbf{P}: problemas com algoritmo polinomial (ex.: caminho mínimo, designação, PL).
+        \item \textbf{NP-difíceis}: não se conhece algoritmo polinomial (mochila, caixeiro-viajante, roteamento).
+    \end{itemize}
+    \begin{center}
+        \scriptsize
+        \begin{tabular}{rccc}
+            \toprule
+            $n$ & $n^2$ & $2^n$ & $n!$\\
+            \midrule
+            10 & 100 & 1\,024 & $3{,}6\times10^{6}$\\
+            20 & 400 & $1{,}0\times10^{6}$ & $2{,}4\times10^{18}$\\
+            50 & 2\,500 & $1{,}1\times10^{15}$ ($\approx$ 13 dias) & $3{,}0\times10^{64}$\\
+            \bottomrule
+        \end{tabular}
+    \end{center}
+    {\footnotesize Tempos supondo $10^9$ operações por segundo. Enumerar rotas de 50 cidades é impossível; métodos inteligentes evitam a enumeração completa.}
+\end{frame}
+
+\begin{frame}{Formulações alternativas (Seção 3.8)}
+    \small
+    O mesmo conjunto de soluções inteiras pode ser descrito por formulações com relaxações lineares \textbf{muito diferentes}.
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{alertblock}{Formulação fraca}
+                \footnotesize $\sum_j x_{ij} \le n\,y_i$ \;(uma restrição por local)
+            \end{alertblock}
+        \end{column}
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Formulação forte}
+                \footnotesize $x_{ij} \le y_i$ \;(uma restrição por par local-cliente)
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+    \vspace{0.15cm}
+    \textbf{Exemplo didático} (localização não capacitada: 3 locais, 5 clientes):
+    \begin{center}
+        \scriptsize
+        \begin{tabular}{lcc}
+            \toprule
+            & Fraca & Forte\\
+            \midrule
+            Relaxação linear (limitante inferior) & 33,8 & \textbf{47,0}\\
+            Ótimo inteiro & 47,0 & 47,0\\
+            \bottomrule
+        \end{tabular}
+    \end{center}
+    \successbox{\footnotesize Formulação ideal: a relaxação coincide com a envoltória convexa $\mathrm{conv}(X)$ das soluções inteiras.}
+\end{frame}
+
+%% ===========================================================================
+\section[B\&B e cortes]{Branch-and-bound e cortes}
+%% ===========================================================================
+
+\begin{frame}{Método \textit{branch-and-bound} (Seção 3.9.1)}
+    \small
+    \textbf{Ideia:} dividir para conquistar. Resolve-se a relaxação; se a solução é fracionária em $x_j = \bar{x}_j$, cria-se dois subproblemas:
+    \[
+        \text{(ramo esquerdo)}\;\; x_j \le \lfloor \bar{x}_j \rfloor
+        \qquad\qquad
+        \text{(ramo direito)}\;\; x_j \ge \lceil \bar{x}_j \rceil.
+    \]
+    \begin{block}{Testes de poda (problema de maximização)}
+        \footnotesize
+        Um nó é eliminado quando
+        \begin{enumerate}
+            \item sua relaxação é \textbf{infactível};
+            \item seu limitante superior $\le$ valor da melhor solução inteira conhecida (\textbf{incumbente});
+            \item sua solução é \textbf{inteira} (atualiza-se a incumbente se for melhor).
+        \end{enumerate}
+    \end{block}
+    {\footnotesize Estratégias de busca: profundidade (acha incumbente cedo) ou melhor limitante (prova otimalidade mais rápido).}
+\end{frame}
+
+\begin{frame}{Algoritmo \textit{branch-and-bound}}
+    \begin{algorithm}[H]
+        \caption{\textit{Branch-and-bound} (maximização)}
+        \KwIn{problema inteiro $P_0$; lista $\mathcal{L}\leftarrow\{P_0\}$; incumbente $\underline{z}\leftarrow -\infty$}
+        \Enquanto{$\mathcal{L}\neq\emptyset$}{
+            selecione e remova $P_k$ de $\mathcal{L}$; resolva sua relaxação linear: $(\bar{x}^k, \bar{z}^k)$\;
+            \Se{relaxação infactível \textbf{ou} $\bar{z}^k \le \underline{z}$}{poda $P_k$\;}
+            \SenaoSe{$\bar{x}^k$ inteiro}{$\underline{z}\leftarrow\bar{z}^k$, $x^*\leftarrow\bar{x}^k$ (nova incumbente)\;}
+            \Senao{escolha $j$ com $\bar{x}^k_j$ fracionário; inclua em $\mathcal{L}$ os filhos com $x_j\le\lfloor\bar{x}^k_j\rfloor$ e $x_j\ge\lceil\bar{x}^k_j\rceil$\;}
+        }
+        \KwOut{$x^*$ é ótima (ou o problema é infactível, se $\underline{z}=-\infty$)}
+    \end{algorithm}
+    {\footnotesize Na prática, os filhos são reotimizados com o \textbf{dual simplex} a partir da base do pai (Cap. 2).}
+\end{frame}
+
+\begin{frame}{\textit{Branch-and-bound}: exemplo resolvido}
+    \small
+    $\max\, 5x_1 + 4x_2$ \; s.a. \; $x_1 + x_2\le 5$, \; $10x_1 + 6x_2 \le 45$, \; $x\in\mathbb{Z}^2_+$.
+    \vspace{0.1cm}
+
+    \centering
+    \begin{tikzpicture}[
+        nd/.style={draw=blue_theme, very thick, rounded corners, fill=white, align=center, font=\scriptsize, inner sep=3pt},
+        ok/.style={nd, draw=green_ufc, fill=green_ufc!10},
+        cut/.style={nd, draw=red, fill=red!8},
+        lab/.style={font=\scriptsize, fill=white, inner sep=1pt},
+        level distance=1.55cm]
+        \node[nd] (p0) at (0,0) {$P_0$: $(3{,}75;\,1{,}25)$\\$\bar z = 23{,}75$};
+        \node[ok] (p1) at (-3.6,-1.6) {$P_1$: $(3;\,2)$, $\bar z=23$\\\textbf{inteira: incumbente}};
+        \node[nd] (p2) at (3.6,-1.6) {$P_2$: $(4;\,0{,}83)$\\$\bar z = 23{,}33$};
+        \node[cut] (p3) at (1.2,-3.2) {$P_3$: $(4{,}5;\,0)$, $\bar z=22{,}5$\\poda: $22{,}5\le 23$};
+        \node[cut] (p4) at (6.0,-3.2) {$P_4$: infactível\\poda};
+        \draw[thick] (p0) -- node[lab, above left] {$x_1\le 3$} (p1);
+        \draw[thick] (p0) -- node[lab, above right] {$x_1\ge 4$} (p2);
+        \draw[thick] (p2) -- node[lab, left] {$x_2\le 0$} (p3);
+        \draw[thick] (p2) -- node[lab, right] {$x_2\ge 1$} (p4);
+    \end{tikzpicture}
+    \vspace{0.1cm}
+    \begin{itemize}\footnotesize
+        \item $P_2$ não pôde ser podado: $23{,}33 > 23$ (poderia esconder solução melhor).
+        \item \textbf{Ótimo:} $x^*=(3,2)$, $z^*=23$; foram resolvidas 5 relaxações lineares.
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Planos de corte de Gomory (Seção 3.9.2)}
+    \small
+    Considere uma linha da tabela ótima da relaxação com $\bar{b}_i$ fracionário:
+    \[
+        x_{B_i} + \sum_{j\in N} \bar{a}_{ij}\,x_j = \bar{b}_i.
+    \]
+    Sejam $f_{ij} = \bar{a}_{ij} - \lfloor\bar{a}_{ij}\rfloor$ e $f_i = \bar{b}_i - \lfloor \bar{b}_i\rfloor > 0$. Toda solução \textbf{inteira} satisfaz o \textbf{corte de Gomory}:
+    \[
+        \sum_{j\in N} f_{ij}\,x_j \;\ge\; f_i,
+    \]
+    mas a solução fracionária atual ($x_N=0$) o \textbf{viola}, pois $0 < f_i$.
+    \begin{itemize}
+        \item Adiciona-se o corte e reotimiza-se com o dual simplex.
+        \item Repetir até obter solução inteira (convergência finita, mas pode ser lenta).
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Corte de Gomory: exemplo (resolução própria)}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \small
+            $\max\, x_2$ \; s.a. \; $3x_1 + 2x_2 \le 6$, \; $-3x_1 + 2x_2 \le 0$, \; $x\in\mathbb{Z}^2_+$.
+            \begin{itemize}\footnotesize
+                \item Relaxação: $x=(1;\,1{,}5)$; linha de $x_2$ na tabela ótima (folgas $x_3,x_4$):
+                \[
+                    x_2 + \tfrac{1}{4}x_3 + \tfrac{1}{4}x_4 = \tfrac{3}{2}.
+                \]
+                \item Corte: $\tfrac{1}{4}x_3 + \tfrac{1}{4}x_4 \ge \tfrac{1}{2}$.
+                \item Com $x_3 = 6 - 3x_1 - 2x_2$ e $x_4 = 3x_1 - 2x_2$: \;\textbf{$x_2 \le 1$}.
+                \item Nova relaxação: $z=1$, atingido pela solução inteira $(1,1)$.
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \centering
+            \begin{tikzpicture}
+                \begin{axis}[width=5.4cm, height=4.8cm, xmin=0, xmax=2.4, ymin=0, ymax=2, axis lines=middle,
+                    xlabel={$x_1$}, ylabel={$x_2$}, xtick={0,1,2}, ytick={0,1,2}, tick label style={font=\scriptsize}, clip=false]
+                    \addplot[fill=yellow!45, draw=blue_theme] coordinates {(0,0) (2,0) (1,1.5)} -- cycle;
+                    \addplot[red, very thick, domain=0.3:1.8] {1} node[right, font=\tiny] {corte $x_2\le 1$};
+                    \addplot[only marks, mark=*, mark size=1.4pt, gray] coordinates {(0,0)(1,0)(2,0)(1,1)};
+                    \addplot[only marks, mark=square*, mark size=2pt, red] coordinates {(1,1.5)};
+                    \addplot[only marks, mark=*, mark size=2.2pt, green_ufc] coordinates {(1,1)};
+                \end{axis}
+            \end{tikzpicture}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{\textit{Branch-and-cut} (Seção 3.9.3)}
+    \small
+    \begin{itemize}
+        \item Combina o \textit{branch-and-bound} com a geração de \textbf{desigualdades válidas} em cada nó da árvore.
+        \item Cortes \textbf{fortalecem} os limitantes $\Rightarrow$ mais podas $\Rightarrow$ árvores menores.
+        \item Famílias de cortes usadas pelos \textit{solvers}: Gomory, coberturas da mochila, cliques, subrotas do caixeiro-viajante.
+        \item Desigualdade válida para $X$: satisfeita por todas as soluções inteiras; \textbf{faceta}: a mais forte possível.
+    \end{itemize}
+    \centering
+    \begin{tikzpicture}[b/.style={draw=blue_theme, very thick, rounded corners, fill=white, font=\scriptsize, align=center, minimum height=0.8cm, minimum width=2.4cm}, a/.style={-{Stealth[length=2mm]}, thick, blue_theme}]
+        \node[b] (r) at (0,0) {Resolver\\relaxação};
+        \node[b] (c) at (3.2,0) {Separar\\cortes};
+        \node[b] (p) at (6.4,0) {Podar ou\\ramificar};
+        \draw[a] (r) -- (c); \draw[a] (c) -- (p);
+        \draw[a] (c.north) to[out=120, in=60] node[above, font=\tiny] {cortes violados? reotimiza} (r.north);
+    \end{tikzpicture}
+\end{frame}
+
+%% ===========================================================================
+\section[Outros]{Pré-processamento e outros métodos}
+%% ===========================================================================
+
+\begin{frame}{Pré-processamento (Seção 3.10)}
+    \small
+    Antes de ramificar, os \textit{solvers} \textbf{simplificam e fortalecem} o modelo:
+    \begin{itemize}
+        \item \textbf{Aperto de limitantes:} deduzir limites melhores para as variáveis a partir das restrições.
+        \item \textbf{Redução de coeficientes:} trocar $M$ excessivo pelo menor valor válido.
+        \item \textbf{Fixação de variáveis} e eliminação de restrições redundantes.
+        \item \textbf{Detecção de infactibilidade} precoce.
+    \end{itemize}
+    \begin{exampleblock}{Exemplo}
+        \footnotesize
+        Na restrição $x_{it} \le M\,y_{it}$ com capacidade de 80 h e 1 h/unid., usar $M=10^6$ permite $y_{it}=10^{-4}$ na relaxação (custo fixo quase nulo). Com $M=80$, a relaxação exige $y_{it}\ge x_{it}/80$: limitante muito melhor.
+    \end{exampleblock}
+\end{frame}
+
+\begin{frame}{Relaxação lagrangiana e heurísticas (Seção 3.11)}
+    \small
+    \begin{block}{Relaxação lagrangiana}
+        \footnotesize
+        Retira as restrições ``difíceis'' $Dx\le d$ e as penaliza na função objetivo com multiplicadores $\mu\ge 0$:
+        \[
+            z_{LR}(\mu) = \max_{x\in X}\; c^Tx + \mu^T(d - Dx) \;\ge\; z^*.
+        \]
+        O problema relaxado costuma separar-se em subproblemas fáceis; o melhor limitante vem de $\min_{\mu\ge0} z_{LR}(\mu)$ (método do subgradiente).
+    \end{block}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Heurísticas}
+                \footnotesize Construtivas (gulosas, vizinho mais próximo) e de melhoria (busca local, trocas 2-opt).
+            \end{block}
+        \end{column}
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Metaheurísticas}
+                \footnotesize Algoritmo genético, busca tabu, \textit{simulated annealing}, \textit{scatter search}, colônia de formigas, GRASP.
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section[Python]{Implementação}
+%% ===========================================================================
+
+\begin{frame}[fragile]{Mochila 0-1 em Python (PuLP/CBC)}
+\begin{lstlisting}[language=Python, basicstyle=\ttfamily\scriptsize]
+import pulp
+w = [7, 5, 4, 3, 6]          # pesos
+v = [28, 20, 15, 9, 21]      # valores
+W = 15                       # capacidade
+J = range(len(w))
+m = pulp.LpProblem("Mochila", pulp.LpMaximize)
+x = pulp.LpVariable.dicts("x", J, cat="Binary")
+m += pulp.lpSum(v[j]*x[j] for j in J)
+m += pulp.lpSum(w[j]*x[j] for j in J) <= W, "capacidade"
+m.solve(pulp.PULP_CBC_CMD(msg=0))
+print(pulp.value(m.objective), [j+1 for j in J if x[j].varValue > 0.5])
+# relaxacao linear: mesmo modelo com cat="Continuous" e upBound=1
+\end{lstlisting}
+\vspace{-0.35cm}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize, numbers=none]
+57.0 [1, 2, 4]
+\end{lstlisting}
+\vspace{-0.3cm}
+{\scriptsize \textbf{Leitura:} \texttt{cat="Binary"} impõe $x_j\in\{0,1\}$; o CBC aplica pré-processamento, cortes e \textit{branch-and-bound} automaticamente. Trocar para contínua com limite 1 devolve a relaxação (59,25).}
+\end{frame}
+
+%% ===========================================================================
+\section[Síntese]{Limitações e síntese}
+%% ===========================================================================
+
+\begin{frame}{Limitações e cuidados}
+    \small
+    \begin{itemize}
+        \item Tempo de solução pode crescer \textbf{exponencialmente}; instâncias reais podem não ser resolvidas até a otimalidade.
+        \item \textit{Solvers} reportam o \textbf{\textit{gap}} entre a incumbente e o melhor limitante: use-o para decidir quando parar.
+        \item Constantes $M$ mal escolhidas tornam o modelo fraco ou numericamente instável.
+        \item Heurísticas dão boas soluções rapidamente, mas \textbf{sem garantia} de qualidade.
+        \item Simplificações (tempos determinísticos, ausência de quebras) exigem validação com a operação real.
+    \end{itemize}
+    \alertbox{\small Uma boa formulação vale mais que um computador mais rápido.}
+\end{frame}
+
+\begin{frame}{Síntese: pontos-chave}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Modelagem}
+                \scriptsize
+                \begin{itemize}
+                    \item Binárias modelam lógica, custos fixos e disjunções.
+                    \item Clássicos: mochila, designação, cobertura, PCV, roteamento, localização, lotes, sequenciamento.
+                    \item Formulação forte $\Rightarrow$ relaxação melhor.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Solução}
+                \scriptsize
+                \begin{itemize}
+                    \item Relaxação linear dá limitante.
+                    \item B\&B: ramificar, limitar, podar.
+                    \item Cortes de Gomory e \textit{branch-and-cut}.
+                    \item NP-difícil $\Rightarrow$ heurísticas para grande porte.
+                \end{itemize}
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+    \vspace{0.2cm}
+    \successbox{\small Arredondar não é resolver: no exemplo, a relaxação dava 23,75 e o arredondamento era infactível; o B\&B provou que $(3,2)$ com $z=23$ é ótimo.}
+\end{frame}
+
+\begin{frame}{Roteiro de estudo e exercícios recomendados}
+    \small
+    \begin{itemize}
+        \item \textbf{Leitura:} Arenales et al. (2011), Seções 3.1--3.11.
+        \item \textbf{Exercícios do livro (Seção 3.13):}
+        \begin{itemize}\scriptsize
+            \item Modelagem com variáveis inteiras e binárias: 3.1 a 3.24;
+            \item Resolução por \textit{branch-and-bound}: 3.25 a 3.27;
+            \item Envoltória convexa e desigualdades válidas: 3.28 a 3.30;
+            \item Formulações de localização com capacidade: 3.31.
+        \end{itemize}
+        \item \textbf{Prática:} resolva a mochila do slide por B\&B à mão e compare com o PuLP.
+        \item \textbf{Computacional:} implemente o PCV de 5 cidades adicionando cortes de subrota iterativamente.
+    \end{itemize}
+\end{frame}
+
+%% ---------------------------------------------------------------------------
+% Reference frames
+\section{Referências}
+
+\begin{frame}[allowframebreaks]
+    \frametitle{Referências}
+    \nocite{wolsey1998,hillier2013,taha2008,mitchell2011pulp}
+    \printbibliography[heading=none]
+\end{frame}
+
+%% ---------------------------------------------------------------------------
+% Final frame
+\section{Fim}
+\begin{frame}{}
+    \centering
+    \huge{\textbf{\example{Obrigado(a) pela Atenção!}}}
+
+    \vspace{1cm}
+
+    \Large{\textbf{Contato:}}
+    \newline
+    \vspace*{0.5cm}
+    \large{\email{julio.peixoto@unifor.br}}
+\end{frame}
+
+\end{document}

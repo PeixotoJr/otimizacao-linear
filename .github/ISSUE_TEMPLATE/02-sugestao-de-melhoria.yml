@@ -1,0 +1,23 @@
+name: Sugestão de melhoria
+description: Proponha melhorias em conteúdo, organização, portal ou código.
+title: "[Melhoria] "
+labels: ["melhoria"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Área
+      options: [Slides, Notas de aula, Python, Dados, Laboratórios, Exercícios, Projetos, Avaliações, Portal, Documentação, Infraestrutura (CI/CD)]
+    validations:
+      required: true
+  - type: textarea
+    id: proposta
+    attributes:
+      label: Proposta
+      description: O que melhorar e por quê (benefício para a aprendizagem ou para a manutenção).
+    validations:
+      required: true
+  - type: textarea
+    id: alternativas
+    attributes:
+      label: Alternativas consideradas (opcional)

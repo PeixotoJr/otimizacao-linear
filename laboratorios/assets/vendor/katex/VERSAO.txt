@@ -1,0 +1,1 @@
+KaTeX 0.16.22 (MIT), copiado de npm: katex@0.16.22 (dist/). Apenas fontes woff2.

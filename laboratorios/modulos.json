@@ -1,0 +1,23 @@
+{
+ "_descricao": "Catálogo dos laboratórios. 'pronto' exige laboratorios/modulos/<id>/index.html; os demais aparecem como 'em desenvolvimento', sem link.",
+ "modulos": [
+  {"id": "construtor-modelos", "topico": "T02", "titulo": "Construtor de modelos", "resumo": "Montar variáveis, objetivo e restrições de mistura, transporte e corte e resolver.", "livro": "Seções 2.1–2.2", "situacao": "em desenvolvimento"},
+  {"id": "forma-padrao", "topico": "T03", "titulo": "Forma padrão", "resumo": "Folgas, excessos, variáveis livres e lados direitos negativos.", "livro": "Seções 2.3–2.4", "situacao": "em desenvolvimento"},
+  {"id": "resolucao-grafica", "topico": "T04", "titulo": "Resolução gráfica", "resumo": "Região factível, vetor gradiente, curva de nível deslizante, vértice ótimo e casos especiais.", "livro": "Seção 2.5", "situacao": "pronto"},
+  {"id": "solucoes-basicas", "topico": "T05", "titulo": "Soluções básicas e vértices", "resumo": "Enumeração das partições básicas e correspondência base ↔ vértice.", "livro": "Seções 2.6.1–2.6.2", "situacao": "pronto"},
+  {"id": "simplex-revisado", "topico": "T06", "titulo": "Simplex revisado", "resumo": "x̂_B, λ, custos relativos, direção simplex e passo em cada iteração, com o caminho sobre a região.", "livro": "Seções 2.6.3–2.6.5", "situacao": "pronto"},
+  {"id": "simplex-tabelas", "topico": "T07", "titulo": "Simplex em tabelas", "resumo": "Pivoteamento automático (Dantzig, Bland) ou escolhido pelo aluno, com frações exatas.", "livro": "Seção 2.7", "situacao": "pronto"},
+  {"id": "fase-i-degeneracao", "topico": "T08", "titulo": "Fase I, degeneração e ciclagem", "resumo": "Variáveis artificiais, as duas fases e o exemplo de ciclagem com e sem a regra de Bland.", "livro": "Seção 2.8", "situacao": "pronto"},
+  {"id": "programacao-metas", "topico": "T09", "titulo": "Programação de metas", "resumo": "Pesos e desvios das metas.", "livro": "Seção 2.9", "situacao": "em desenvolvimento"},
+  {"id": "dualidade", "topico": "T10", "titulo": "Dualidade", "resumo": "Primal e dual lado a lado e folgas complementares.", "livro": "Seções 2.10.1–2.10.2", "situacao": "em desenvolvimento"},
+  {"id": "sensibilidade", "topico": "T11", "titulo": "Análise de sensibilidade", "resumo": "Controles deslizantes para b e c, faixa de validade da base ótima e preços-sombra.", "livro": "Seção 2.10.3", "situacao": "pronto"},
+  {"id": "dual-simplex", "topico": "T12", "titulo": "Dual simplex e reotimização", "resumo": "Nova restrição na tabela ótima e reotimização pelo dual simplex.", "livro": "Seções 2.10.4–2.10.6", "situacao": "pronto"},
+  {"id": "jogos-soma-zero", "topico": "T13", "titulo": "Jogos de soma zero", "resumo": "Estratégia mista ótima e valor do jogo.", "livro": "Seção 2.11", "situacao": "em desenvolvimento"},
+  {"id": "relaxacao-arredondamento", "topico": "T14", "titulo": "Relaxação e arredondamento", "resumo": "Relaxação linear × solução inteira.", "livro": "Seções 3.1–3.8", "situacao": "em desenvolvimento"},
+  {"id": "branch-and-bound", "topico": "T15", "titulo": "Branch-and-bound", "resumo": "Árvore de enumeração com podas por infactibilidade, limitante e integralidade, e as regiões de cada nó.", "livro": "Seção 3.9.1", "situacao": "pronto"},
+  {"id": "cortes-gomory", "topico": "T15", "titulo": "Cortes de Gomory", "resumo": "Corte sobre a região factível.", "livro": "Seção 3.9.2", "situacao": "em desenvolvimento"},
+  {"id": "caminho-minimo", "topico": "T16", "titulo": "Caminho mínimo: Dijkstra × Ford", "resumo": "Rótulos permanentes (Dijkstra) e correção de rótulos com arcos negativos (Ford).", "livro": "Seção 4.2.1", "situacao": "pronto"},
+  {"id": "fluxo-maximo", "topico": "T16", "titulo": "Fluxo máximo", "resumo": "Ford-Fulkerson com rede residual, caminhos aumentantes e corte mínimo.", "livro": "Seção 4.2.4", "situacao": "pronto"},
+  {"id": "simplex-redes", "topico": "T16", "titulo": "Simplex para redes", "resumo": "Árvore geradora, potenciais nodais e ciclo de troca.", "livro": "Seção 4.3", "situacao": "em desenvolvimento"}
+ ]
+}

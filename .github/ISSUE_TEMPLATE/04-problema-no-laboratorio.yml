@@ -1,0 +1,38 @@
+name: Problema em laboratório interativo
+description: Reporte falhas de funcionamento, cálculo ou acessibilidade em um laboratório.
+title: "[Laboratório] "
+labels: ["laboratório", "erro"]
+body:
+  - type: input
+    id: modulo
+    attributes:
+      label: Módulo
+      placeholder: "laboratorios/modulos/simplex-tabelas"
+    validations:
+      required: true
+  - type: dropdown
+    id: tipo
+    attributes:
+      label: Tipo de problema
+      options: [Resultado numérico incorreto, Animação ou passo a passo, Interface ou layout, Acessibilidade, Desempenho, Outro]
+    validations:
+      required: true
+  - type: textarea
+    id: passos
+    attributes:
+      label: Passos para reproduzir
+      description: Parâmetros usados e sequência de ações.
+    validations:
+      required: true
+  - type: textarea
+    id: esperado
+    attributes:
+      label: Resultado esperado e obtido
+      description: "Se for erro numérico, informe o valor de referência (ex.: obtido com PuLP ou SciPy)."
+    validations:
+      required: true
+  - type: input
+    id: navegador
+    attributes:
+      label: Navegador e sistema
+      placeholder: "Chrome 131, Windows 11"

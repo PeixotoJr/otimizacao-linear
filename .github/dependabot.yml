@@ -1,0 +1,19 @@
+# Atualizações automáticas propostas por pull request (mensais).
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+  - package-ecosystem: npm
+    directory: /laboratorios
+    schedule:
+      interval: monthly
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: monthly
+    ignore:
+      # a API do PuLP mudou nas versões 3.x/4.x; migrar exige revisar todos os exemplos
+      - dependency-name: pulp
+        update-types: ["version-update:semver-major"]

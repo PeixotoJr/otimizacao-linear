@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Soluções básicas e vértices — Laboratórios de Otimização Linear</title>
+<meta name="description" content="Enumeração das partições básicas e correspondência base ↔ vértice.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../css/base.css">
+<link rel="stylesheet" href="../../css/lab.css">
+<script defer src="../../assets/vendor/katex/katex.min.js"></script>
+<script type="module" src="../../js/ui/pagina.js"></script>
+<script type="module" src="lab.js"></script>
+</head>
+<body>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+<header class="topo">
+ <div class="topo__barra">
+  <a class="topo__marca" href="../../index.html">Laboratórios <small>Otimização Linear · UNIFOR</small></a>
+  <button class="topo__menu" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+  <nav id="menu" aria-label="Navegação">
+   <ul>
+    <li><a href="../../index.html">Todos os laboratórios</a></li>
+    <li><a href="../../../aulas/parte-2-otimizacao-linear/t05-solucoes-basicas/README.md">Tópico OTL-T05</a></li>
+    <li><a href="../../../README.md">Portal da disciplina</a></li>
+   </ul>
+  </nav>
+ </div>
+</header>
+<main id="conteudo">
+ <p class="migalhas"><a href="../../index.html">Laboratórios</a> › OTL-T05</p>
+ <div class="lab-cabecalho">
+  <h1>Soluções básicas e vértices</h1>
+  <span class="etiqueta">OTL-T05 · Seções 2.6.1–2.6.2</span>
+ </div>
+ <div class="conceito">
+  <p>Na forma padrão <span data-tex="Ax = b,\ x \ge 0"></span>, com <span data-tex="A"></span> de dimensão <span data-tex="m \times n"></span> e posto <span data-tex="m"></span>, uma <strong>partição básica</strong> escolhe <span data-tex="m"></span> colunas formando uma matriz <span data-tex="B"></span> invertível. A <strong>solução básica</strong> associada é <span data-tex="\hat{x}_B = B^{-1}b,\ \hat{x}_N = 0"></span>. Ela é <strong>factível</strong> quando <span data-tex="\hat{x}_B \ge 0"></span>, e as soluções básicas factíveis são exatamente os vértices da região factível.</p>
+ </div>
+ <div class="lab-grade">
+  <div>
+   <section class="painel" aria-labelledby="dados-titulo">
+    <h2 id="dados-titulo">Dados</h2>
+    <label for="objetivo">Função objetivo</label>
+    <input id="objetivo" type="text" spellcheck="false">
+    <label for="restricoes">Restrições (somente <code>&lt;=</code>, com b ≥ 0)</label>
+    <textarea id="restricoes" spellcheck="false"></textarea>
+    <p class="ajuda">Cada restrição recebe uma folga <span data-tex="f_i"></span>. Exemplo-guia carregado.</p>
+    <p class="erro-entrada" id="erro" role="alert"></p>
+    <div class="linha-botoes"><button class="botao" type="button" id="resolver">Enumerar bases</button></div>
+   </section>
+   <section class="painel equacoes" aria-labelledby="eq-titulo">
+    <h2 id="eq-titulo">Equações</h2>
+    <div data-tex="\hat{x}_B = B^{-1} b, \qquad \hat{x}_N = 0" data-display></div>
+    <div data-tex="\text{número de partições} \le \binom{n}{m}" data-display></div>
+    <div id="forma-padrao"></div>
+   </section>
+  </div>
+  <div>
+   <div class="controles" id="controles"></div>
+   <div class="narracao" id="narracao" aria-live="polite"></div>
+   <svg class="figura" id="figura" role="img" aria-labelledby="fig-titulo">
+    <title id="fig-titulo">Soluções básicas no plano x₁ × x₂: factíveis (vértices) e infactíveis</title>
+   </svg>
+   <div class="legenda"><span style="--cor:#0b6b3a">factível (vértice)</span><span style="--cor:#b3261e">infactível</span><span style="--cor:#004af7">partição atual</span></div>
+   <h2>Partições examinadas</h2>
+   <div class="tabela-rolavel"><table id="lista"><caption class="sr-only">Partições básicas examinadas</caption></table></div>
+   <div class="resultado" id="resultado" aria-live="polite"></div>
+  </div>
+ </div>
+ <section class="painel relacionados" aria-labelledby="rel-titulo">
+  <h2 id="rel-titulo">Relação com o curso</h2>
+  <ul>
+   <li>Livro-base: Arenales et al. (2011), Seções 2.6.1–2.6.2.</li>
+   <li>Tópico: <a href="../../../aulas/parte-2-otimizacao-linear/t05-solucoes-basicas/README.md">OTL-T05</a> (slides, exercícios e leituras).</li>
+   <li>Notebook Python equivalente: <a href="../../../python/topicos/t05/README.md">python/topicos/t05</a>.</li>
+  </ul>
+ </section>
+</main>
+<footer class="rodape"><div>Cálculos feitos no navegador pelo núcleo <code>laboratorios/js/nucleo/</code> (frações exatas no simplex e no <i>branch-and-bound</i>), validados contra o pacote Python <code>otimizacao</code>, HiGHS e NetworkX (<code>laboratorios/testes/</code>). Código sob licença MIT.</div></footer>
+</body>
+</html>

@@ -1,0 +1,47 @@
+{
+  "descricao": "Caixeiro-viajante simétrico com 5 cidades.",
+  "origem": "Criada para o curso (exemplo didático).",
+  "topicos": [
+    "T14"
+  ],
+  "unidades": {
+    "distancia": "km"
+  },
+  "distancias": [
+    [
+      0,
+      14,
+      10,
+      9,
+      12
+    ],
+    [
+      14,
+      0,
+      2,
+      11,
+      8
+    ],
+    [
+      10,
+      2,
+      0,
+      13,
+      7
+    ],
+    [
+      9,
+      11,
+      13,
+      0,
+      3
+    ],
+    [
+      12,
+      8,
+      7,
+      3,
+      0
+    ]
+  ]
+}

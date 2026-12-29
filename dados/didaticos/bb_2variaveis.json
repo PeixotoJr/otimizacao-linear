@@ -1,0 +1,41 @@
+{
+  "descricao": "Problema inteiro com duas variáveis para branch-and-bound.",
+  "origem": "Criada para o curso (exemplo didático).",
+  "topicos": [
+    "T14",
+    "T15"
+  ],
+  "sentido": "max",
+  "variaveis": [
+    "x1",
+    "x2"
+  ],
+  "c": [
+    5,
+    4
+  ],
+  "restricoes": [
+    {
+      "nome": "r1",
+      "coef": [
+        1,
+        1
+      ],
+      "tipo": "<=",
+      "rhs": 5
+    },
+    {
+      "nome": "r2",
+      "coef": [
+        10,
+        6
+      ],
+      "tipo": "<=",
+      "rhs": 45
+    }
+  ],
+  "inteiras": [
+    true,
+    true
+  ]
+}

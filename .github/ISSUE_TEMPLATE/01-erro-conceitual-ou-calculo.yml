@@ -1,0 +1,45 @@
+name: Erro conceitual ou de cálculo
+description: Relate um erro em slide, nota de aula, exemplo, exercício, gabarito ou código.
+title: "[Erro] OTL-Txx: "
+labels: ["erro", "conteúdo"]
+body:
+  - type: dropdown
+    id: topico
+    attributes:
+      label: Tópico afetado
+      options: [OTL-T01, OTL-T02, OTL-T03, OTL-T04, OTL-T05, OTL-T06, OTL-T07, OTL-T08, OTL-T09, OTL-T10, OTL-T11, OTL-T12, OTL-T13, OTL-T14, OTL-T15, OTL-T16, Geral]
+    validations:
+      required: true
+  - type: dropdown
+    id: tipo
+    attributes:
+      label: Tipo de erro
+      options:
+        - Conceitual (definição, teorema, interpretação)
+        - Modelagem (variável, restrição ou objetivo incorretos)
+        - Cálculo (número de solução, tabela simplex, dual, sensibilidade)
+        - Código Python
+        - Notação ou terminologia
+        - Referência ao livro (seção, página, exercício)
+    validations:
+      required: true
+  - type: input
+    id: local
+    attributes:
+      label: Arquivo e local
+      description: Caminho do arquivo e número do slide, linha ou célula.
+      placeholder: "slides/cap02/... frame 31"
+    validations:
+      required: true
+  - type: textarea
+    id: descricao
+    attributes:
+      label: O que está errado e qual seria o correto
+      description: Se possível, mostre como você verificou (cálculo, código, referência).
+    validations:
+      required: true
+  - type: textarea
+    id: evidencia
+    attributes:
+      label: Evidência (opcional)
+      description: Saída de código, captura de tela ou referência bibliográfica.

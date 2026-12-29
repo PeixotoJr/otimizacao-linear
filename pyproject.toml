@@ -1,0 +1,68 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "otimizacao-linear"
+version = "0.1.0"
+description = "Pacote didático e materiais da disciplina Otimização Linear (UNIFOR), baseada em Arenales et al. (2011)."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Júlio Peixoto", email = "julio.peixoto@unifor.br" }]
+keywords = ["otimização linear", "pesquisa operacional", "simplex", "dualidade", "ensino"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Natural Language :: Portuguese (Brazilian)",
+    "Intended Audience :: Education",
+    "Topic :: Scientific/Engineering :: Mathematics",
+]
+# Faixas compatíveis; as versões exatas para reprodutibilidade estão em requirements.txt.
+dependencies = [
+    "numpy>=2.0,<3",
+    "scipy>=1.13,<2",
+    "pandas>=2.2,<4",
+    "matplotlib>=3.8,<4",
+    "networkx>=3.3,<4",
+    "pulp>=2.9,<3",  # API clássica; PuLP 3.x/4.x alteraram a API
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6", "nbmake>=1.5", "jupyter>=1.1", "markdown>=3.6"]
+# verificação das páginas no navegador (tests/validacao/test_navegador.py); opcional
+navegador = ["playwright>=1.40"]
+
+[tool.setuptools.packages.find]
+where = ["python"]
+include = ["otimizacao*"]
+
+[tool.ruff]
+line-length = 99  # PEP 8 admite até 99 por acordo da equipe
+target-version = "py311"
+extend-exclude = [".venv", "site", "laboratorios", "_site"]
+
+[tool.ruff.lint]
+# E/W: pycodestyle; F: pyflakes; I: isort; B: bugbear; UP: pyupgrade; N: nomes (PEP 8)
+select = ["E", "W", "F", "I", "B", "UP", "N"]
+# N803/N806: notação do livro (A, B, N, x_B) usa maiúsculas em variáveis locais.
+# N818: exceções com nomes em português (ErroSimplex) não usam o sufixo "Error".
+ignore = ["N803", "N806", "N817", "N818"]
+
+[tool.ruff.lint.per-file-ignores]
+# Exemplos ajustam sys.path antes dos imports (execução sem "pip install -e .")
+"python/topicos/**" = ["E402"]
+"*.ipynb" = ["E402"]
+# o gerador do portal contém modelos HTML em f-strings
+"scripts/construir_site.py" = ["E501"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+markers = [
+    "reprodutibilidade: compara números dos slides e documentos com a saída do código",
+    "lento: testes demorados (notebooks, instâncias grandes)",
+]

@@ -1,0 +1,59 @@
+# Workflow 3 — Validação dos laboratórios: arquivos essenciais, ESLint, núcleo JS ×
+# referências geradas em Python e testes de interface num navegador real.
+name: Validação dos laboratórios
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: labs-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  laboratorios:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: laboratorios/package-lock.json
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Instalar dependências
+        run: |
+          pip install -r requirements.txt playwright==1.66.1
+          pip install -e . --no-deps
+          npm ci --prefix laboratorios
+
+      - name: Arquivos essenciais e catálogo dos laboratórios
+        run: pytest -p no:cacheprovider tests/validacao/test_site.py -k "catalogo or elementos_exigidos or indice"
+
+      - name: ESLint
+        run: npm run lint --prefix laboratorios
+
+      - name: Referências do Python atualizadas
+        run: python scripts/gerar_referencias_labs.py --verificar
+
+      - name: Núcleo de cálculo JS × Python, HiGHS e NetworkX
+        run: npm test --prefix laboratorios
+
+      - name: Instalar Chromium para os testes de interface
+        run: python -m playwright install --with-deps chromium
+
+      - name: Testes de interface (todas as páginas; cada laboratório até o fim; tela de celular)
+        run: pytest -p no:cacheprovider -ra tests/validacao/test_navegador.py

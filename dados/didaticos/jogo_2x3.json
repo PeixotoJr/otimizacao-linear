@@ -1,0 +1,28 @@
+{
+  "descricao": "Jogo de soma zero: matriz de ganhos do jogador linha (2 estratégias) contra o jogador coluna (3 estratégias).",
+  "origem": "Criada para o curso (exemplo didático).",
+  "topicos": [
+    "T13"
+  ],
+  "linhas": [
+    "L1",
+    "L2"
+  ],
+  "colunas": [
+    "C1",
+    "C2",
+    "C3"
+  ],
+  "ganhos": [
+    [
+      3,
+      -1,
+      2
+    ],
+    [
+      -2,
+      4,
+      1
+    ]
+  ]
+}

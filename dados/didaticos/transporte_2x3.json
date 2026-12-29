@@ -1,0 +1,34 @@
+{
+  "descricao": "Transporte balanceado de 2 fábricas para 3 centros de distribuição.",
+  "origem": "Criada para o curso (exemplo didático).",
+  "topicos": [
+    "T02",
+    "T16"
+  ],
+  "unidades": {
+    "oferta": "t",
+    "demanda": "t",
+    "custo": "R$/t"
+  },
+  "origens": {
+    "F1": 50,
+    "F2": 70
+  },
+  "destinos": {
+    "C1": 30,
+    "C2": 40,
+    "C3": 50
+  },
+  "custos": {
+    "F1": {
+      "C1": 4,
+      "C2": 6,
+      "C3": 9
+    },
+    "F2": {
+      "C1": 5,
+      "C2": 3,
+      "C3": 7
+    }
+  }
+}

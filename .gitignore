@@ -1,0 +1,64 @@
+# ---------------------------------------------------------------
+# Direitos autorais: NUNCA versionar o livro-base ou digitalizações
+# ---------------------------------------------------------------
+*Arenales*.pdf
+*arenales*.pdf
+*Pesquisa_Operacional*.pdf
+livro-base/
+dados/livro/**/*.csv
+dados/livro/**/*.xlsx
+dados/livro/**/*.json
+!dados/livro/README.md
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+env/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Figuras geradas pelos exemplos
+python/topicos/**/*.png
+
+# LaTeX (os PDFs dos slides são gerados pelo CI como artefatos)
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.nav
+*.out
+*.run.xml
+*.snm
+*.synctex.gz
+*.toc
+*.vrb
+slides/**/*.pdf
+!slides/libs/UNIFOR_Marca_*.pdf
+
+# Node (ESLint dos laboratórios)
+node_modules/
+
+# Sistema e editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+
+# Portal gerado (scripts/construir_site.py)
+_site/

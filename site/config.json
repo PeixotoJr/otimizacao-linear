@@ -1,0 +1,5 @@
+{
+ "_descricao": "Configuração do portal. Preencha 'repositorio' (ex.: \"usuario/otimizacao-linear\") somente depois de publicar o repositório no GitHub: isso ativa os links para o GitHub, o Google Colab e o Binder.",
+ "repositorio": "PeixotoJr/otimizacao-linear",
+ "ramo": "main"
+}

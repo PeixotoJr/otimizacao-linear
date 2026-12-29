@@ -1,0 +1,40 @@
+{
+  "descricao": "Planejamento da produção de um item final (1) montado a partir de um componente (2), com custo de preparação, estoque e capacidade semanal. Instância autoral com a mesma estrutura do exemplo da Seção 1.3 do livro-base.",
+  "origem": "Criada para o curso (exemplo didático).",
+  "topicos": [
+    "T01",
+    "T14"
+  ],
+  "unidades": {
+    "demanda": "unidades/semana",
+    "custo_estoque": "R$/unidade/semana",
+    "custo_setup": "R$/lote",
+    "custo_unitario": "R$/unidade",
+    "horas_por_unidade": "h/unidade",
+    "capacidade_horas": "h/semana"
+  },
+  "semanas": 4,
+  "demanda_item1": [
+    40,
+    20,
+    35,
+    25
+  ],
+  "custo_estoque": {
+    "1": 20,
+    "2": 8
+  },
+  "custo_setup": {
+    "1": 800,
+    "2": 700
+  },
+  "custo_unitario": {
+    "1": 1,
+    "2": 1
+  },
+  "horas_por_unidade": {
+    "1": 1,
+    "2": 1
+  },
+  "capacidade_horas": 90
+}

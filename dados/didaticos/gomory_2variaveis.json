@@ -1,0 +1,40 @@
+{
+  "descricao": "Problema inteiro com duas variáveis para o corte de Gomory.",
+  "origem": "Criada para o curso (exemplo didático).",
+  "topicos": [
+    "T15"
+  ],
+  "sentido": "max",
+  "variaveis": [
+    "x1",
+    "x2"
+  ],
+  "c": [
+    0,
+    1
+  ],
+  "restricoes": [
+    {
+      "nome": "r1",
+      "coef": [
+        3,
+        2
+      ],
+      "tipo": "<=",
+      "rhs": 6
+    },
+    {
+      "nome": "r2",
+      "coef": [
+        -3,
+        2
+      ],
+      "tipo": "<=",
+      "rhs": 0
+    }
+  ],
+  "inteiras": [
+    true,
+    true
+  ]
+}

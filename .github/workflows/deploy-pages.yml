@@ -1,0 +1,71 @@
+# Workflow 4 — Portal no GitHub Pages: compila os slides, gera o portal, valida
+# estrutura e links e publica. Executa a cada atualização da branch principal.
+# Pré-requisito (uma vez): Settings › Pages › Build and deployment › Source: GitHub Actions.
+name: Publicação do portal
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  construir:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Instalar dependências
+        run: |
+          pip install -r requirements.txt
+          pip install -e . --no-deps
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            texlive-latex-base texlive-latex-recommended texlive-latex-extra \
+            texlive-pictures texlive-science texlive-bibtex-extra \
+            texlive-fonts-recommended texlive-lang-portuguese biber
+
+      - name: Compilar os slides (PDFs entram no portal)
+        run: bash scripts/compilar-beamer.sh --estrito
+
+      - name: Gerar o portal
+        run: >-
+          python scripts/construir_site.py
+          --repositorio "${{ github.repository }}"
+          --ramo "${{ github.ref_name }}"
+
+      - name: Validar estrutura e links
+        run: |
+          python scripts/verificar_site.py _site --repositorio "${{ github.repository }}"
+          pytest -p no:cacheprovider tests/validacao/test_site.py
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+  publicar:
+    needs: construir
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.publicacao.outputs.page_url }}
+    steps:
+      - id: publicacao
+        uses: actions/deploy-pages@v4

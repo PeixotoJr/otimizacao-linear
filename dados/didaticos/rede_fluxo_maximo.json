@@ -1,0 +1,77 @@
+{
+  "descricao": "Rede para fluxo máximo de s a t.",
+  "origem": "Criada para o curso (exemplo didático).",
+  "topicos": [
+    "T16"
+  ],
+  "fonte": "s",
+  "sorvedouro": "t",
+  "arcos": [
+    [
+      "s",
+      "a",
+      10
+    ],
+    [
+      "s",
+      "b",
+      8
+    ],
+    [
+      "a",
+      "b",
+      2
+    ],
+    [
+      "a",
+      "c",
+      6
+    ],
+    [
+      "a",
+      "d",
+      4
+    ],
+    [
+      "b",
+      "d",
+      7
+    ],
+    [
+      "d",
+      "c",
+      3
+    ],
+    [
+      "c",
+      "t",
+      9
+    ],
+    [
+      "d",
+      "t",
+      6
+    ]
+  ],
+  "caminhos_aula": [
+    [
+      "s",
+      "a",
+      "c",
+      "t"
+    ],
+    [
+      "s",
+      "b",
+      "d",
+      "t"
+    ],
+    [
+      "s",
+      "a",
+      "d",
+      "c",
+      "t"
+    ]
+  ]
+}

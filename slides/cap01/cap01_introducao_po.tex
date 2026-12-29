@@ -1,0 +1,698 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% PESQUISA OPERACIONAL -- AULA DO CAPÍTULO 1                                    %%
+%% Introdução à pesquisa operacional (Seções 1.1 a 1.4)                          %%
+%% Livro-base: Arenales, Armentano, Morabito e Yanasse (2011)                    %%
+%% Template: UNIFOR (libs/unifor_format.cls) -- compilar com pdflatex + biber    %%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\documentclass{libs/unifor_format}
+% Inserting the preamble file with the packages
+\input{libs/preamble.tex}
+% Inserting the references file
+% Referências da disciplina (no template original, \bibliography{lib} carregava
+% a bibliografia de outra disciplina; removido para compilação autônoma)
+\addbibresource{libs/referencias_po.bib}
+\DeclareUnicodeCharacter{0301}{\'{e}}
+
+%% ---------------------------------------------------------------------------
+%% Pacotes adicionais desta aula (somente gráficos e tabelas; template intacto)
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,calc,fit,backgrounds}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
+\usepackage{booktabs}
+% O template redefine \emph (vermelho/negrito); títulos da bibliografia voltam ao itálico
+\AtBeginBibliography{\renewcommand{\emph}[1]{\textit{#1}}}
+
+% Title
+\title[PO -- Cap. 1: Introdução]{\LARGE\textbf{Introdução à Pesquisa Operacional}}
+% Subtitle
+\subtitle{Capítulo 1 -- Arenales et al. (2011) -- Seções 1.1 a 1.4}
+% Author of the presentation
+\author{Professor: Me. JÚLIO PEIXOTO }
+% Institute's Name
+\institute[UNIFOR]{
+    % email for contact
+    \normalsize{\email{julio.peixoto@unifor.br}}
+    \newline
+    % Department Name
+    \department{CCG - Centro de Gestão e Comunicação}
+    \newline
+    % university name
+    \unifor
+}
+% date of the presentation
+\date{\today}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Start Document of the Presentation                                           %%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{document}
+% insert the code style
+\input{libs/code_style}
+
+%% ---------------------------------------------------------------------------
+% First frame (with tile, subtitle, ...)
+\begin{frame}{}
+    \maketitle
+\end{frame}
+
+%% ---------------------------------------------------------------------------
+\begin{frame}{Sumário}
+    \footnotesize
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \tableofcontents[sections={1-5},hideallsubsections]
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \tableofcontents[sections={6-9},hideallsubsections]
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section{Abertura}
+%% ===========================================================================
+
+\begin{frame}{Identificação da aula}
+    \begin{block}{Assunto}
+        Introdução à Pesquisa Operacional (\textit{Operations Research}): origens, definição, modelagem matemática e um exemplo completo de formulação.
+    \end{block}
+    \begin{itemize}
+        \item \textbf{Livro-base:} Arenales et al. (2011), \textit{Pesquisa Operacional para Cursos de Engenharia} \cite{arenales2011}.
+        \item \textbf{Capítulo 1}, Seções 1.1 (origens e definição), 1.2 (resolução de problemas com modelos), 1.3 (exemplo ilustrativo) e 1.4 (organização do livro).
+        \item \textbf{Duração prevista:} 1h40 \quad \textbf{Nível:} introdutório.
+        \item \textbf{Abordagem computacional:} Python complementar (PuLP).
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Objetivos de aprendizagem}
+    Ao final da aula, o estudante deverá ser capaz de:
+    \begin{enumerate}
+        \item \textbf{Identificar} as origens históricas e o escopo da Pesquisa Operacional (PO).
+        \item \textbf{Descrever} o ciclo formulação $\rightarrow$ dedução $\rightarrow$ interpretação $\rightarrow$ avaliação.
+        \item \textbf{Diferenciar} decisões, restrições e objetivos em um problema real.
+        \item \textbf{Formular} um modelo de planejamento da produção com estoques e capacidade.
+        \item \textbf{Comparar} solução factível, solução ótima, método exato e método heurístico.
+        \item \textbf{Interpretar} gerencialmente a solução de um modelo de otimização.
+    \end{enumerate}
+\end{frame}
+
+\begin{frame}{Pré-requisitos}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Matemática}
+                \begin{itemize}
+                    \item Funções de várias variáveis.
+                    \item Somatórios e índices ($\sum_{i}\sum_{t}$).
+                    \item Sistemas de equações e inequações lineares.
+                    \item Noções de conjuntos ($\in$, $\forall$).
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Engenharia e computação}
+                \begin{itemize}
+                    \item Noções de produção: demanda, lote, estoque, capacidade.
+                    \item Custos fixos e variáveis.
+                    \item Lógica básica de programação em Python.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Motivação: um problema real de engenharia}
+    \small
+    \begin{exampleblock}{Situação}
+        Uma fábrica monta um produto final a partir de um componente. A demanda semanal é conhecida, há \textbf{80 horas} de trabalho por semana, cada lote produzido gera um \textbf{custo fixo de preparação} (\textit{setup}) e estocar custa dinheiro.
+    \end{exampleblock}
+    \begin{itemize}
+        \item Produzir \textbf{toda semana}: estoque zero, mas muitos \textit{setups}.
+        \item Produzir \textbf{tudo de uma vez}: poucos \textit{setups}, mas estoque alto e, talvez, falta de capacidade.
+        \item \example{Pergunta:} quanto produzir de cada item em cada semana para \textbf{minimizar o custo total} respeitando a capacidade?
+    \end{itemize}
+    \alertbox{Responder ``no olho'' é arriscado: a PO transforma essa pergunta em um \textbf{modelo matemático} que pode ser resolvido e analisado.}
+\end{frame}
+
+%% ===========================================================================
+\section[Origens]{Origens e definição}
+%% ===========================================================================
+
+\begin{frame}{Origens da Pesquisa Operacional}
+    \centering
+    \begin{tikzpicture}[x=1.05cm,
+        ev/.style={font=\scriptsize, align=center, text width=2.3cm},
+        dot/.style={circle, fill=blue_theme, inner sep=2pt}]
+        \draw[-{Stealth[length=3mm]}, very thick, blue_theme] (0,0) -- (12.6,0);
+        \foreach \x/\ano/\txt/\pos in {
+            0.4/1934--36/{Radar e Estação de Bawdsey (Reino Unido)}/above,
+            2.2/1938/{A.\,P. Rowe usa o termo \textit{operational research}}/below,
+            4.0/1939/{Kantorovich: organização e planejamento da produção}/above,
+            5.8/1941/{Seção de PO do Comando da Força Aérea}/below,
+            7.6/1947/{Projeto SCOOP: Dantzig e o método simplex}/above,
+            9.4/1952--53/{ORSA, ORS e TIMS}/below,
+            11.2/1968/{1º simpósio brasileiro (ITA) e SOBRAPO}/above}
+        {
+            \node[dot] at (\x,0) {};
+            \node[ev, \pos=0.25cm] at (\x,0) {\textbf{\ano}\\ \txt};
+        }
+    \end{tikzpicture}
+    \vspace{0.2cm}
+    \begin{itemize}
+        \item A análise científica e sistemática de operações nasce na \textbf{Segunda Guerra Mundial} (radar, comboios, manutenção de aviões).
+        \item Koopmans e Kantorovich receberam o Nobel de Economia de 1975 pela teoria da alocação ótima de recursos.
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Da guerra para a indústria e os serviços}
+    \begin{itemize}
+        \item \textbf{Anos 1950--60:} difusão para mineração, metalurgia, construção, têxtil, bancos e transportes.
+        \item \textbf{Setor público:} coleta de lixo, trânsito, polícia, saúde, energia.
+        \item \textbf{Ensino:} a PO chega à graduação a partir dos anos 1970.
+        \item \textbf{Sociedades atuais:} INFORMS (EUA, 1995), ORS, EURO, ALIO, IFORS e SOBRAPO (Brasil).
+        \item \textbf{Hoje:} produção, logística, telecomunicações, petróleo, aviação, hospitais, esportes, sistemas elétricos\ldots
+    \end{itemize}
+    \simplebox{A partir dos anos 1980, os microcomputadores e o avanço dos algoritmos tornaram tratáveis modelos antes impossíveis de resolver.}
+\end{frame}
+
+\begin{frame}{O que é Pesquisa Operacional?}
+    \small
+    \begin{block}{Definição sintética (Arenales et al., 2011)}
+        Pesquisa Operacional é um \textbf{enfoque científico sobre a tomada de decisões}.
+    \end{block}
+    \begin{itemize}
+        \item Procura determinar como \textbf{projetar e operar} melhor um sistema, em geral sob alocação de \textbf{recursos escassos}.
+        \item \textbf{Ciência:} articular e modelar problemas de decisão; métodos matemáticos de otimização.
+        \item \textbf{Tecnologia:} \textit{software} e \textit{hardware} para coletar dados, gerar e resolver modelos e comunicar resultados.
+        \item Por isso é também chamada de \example{ciência e tecnologia de decisão}.
+    \end{itemize}
+    \alertbox{PO não é ``um conjunto de algoritmos'': é uma abordagem para apoiar decisões complexas.}
+\end{frame}
+
+%% ===========================================================================
+\section[Modelagem]{Resolução com modelos}
+%% ===========================================================================
+
+\begin{frame}{Modelo matemático}
+    \begin{block}{Conceito}
+        Um \textbf{modelo} é um objeto abstrato que imita as principais características de um objeto real para representá-lo. Se as relações do sistema podem ser escritas matematicamente, temos um \textbf{modelo matemático}.
+    \end{block}
+    \begin{itemize}
+        \item Todo modelo é uma \textbf{simplificação} (abstração) do problema real.
+        \item Deve ser \textbf{detalhado o suficiente} para captar o essencial\ldots
+        \item \ldots e \textbf{simples o suficiente} para ser resolvido por algum método.
+        \item A validade depende de a solução do modelo ser \textbf{coerente com o contexto} original.
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{O processo de modelagem}
+    \centering
+    \begin{tikzpicture}[
+        box/.style={draw=blue_theme, very thick, rounded corners, fill=white, minimum width=3.6cm, minimum height=0.95cm, align=center, font=\small},
+        lab/.style={font=\scriptsize\bfseries, text=blue_theme, align=center},
+        arr/.style={-{Stealth[length=2.5mm]}, very thick, blue_theme}]
+        \node[box] (pr) at (0,2.3) {Problema real};
+        \node[box] (mo) at (7.4,2.3) {Modelo matemático};
+        \node[box] (cm) at (7.4,0) {Conclusões do modelo};
+        \node[box] (de) at (0,0) {Decisões para o\\problema real};
+        \draw[arr] (pr) -- node[lab, above] {Formulação\\(modelagem)} (mo);
+        \draw[arr] (mo) -- node[lab, right] {Dedução\\(análise)} (cm);
+        \draw[arr] (cm) -- node[lab, below] {Interpretação\\(inferência)} (de);
+        \draw[arr, red] (de) -- node[lab, left, text=red] {Avaliação\\(julgamento)} (pr);
+    \end{tikzpicture}
+    \vspace{0.15cm}
+    \begin{itemize}\small
+        \item Se as decisões inferidas não forem adequadas, \textbf{revisa-se} o problema e o modelo: o ciclo se repete.
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{As cinco fases de um estudo de PO}
+    \begin{enumerate}
+        \item \textbf{Definição do problema:} escopo, decisores, objetivos, limites do sistema.
+        \item \textbf{Construção do modelo:} relações matemáticas, lógicas de simulação ou ambas.
+        \item \textbf{Solução do modelo:} métodos e algoritmos conhecidos.
+        \item \textbf{Validação do modelo:} o modelo prevê adequadamente o comportamento do sistema?
+        \item \textbf{Implementação da solução:} traduzir resultados em decisões na prática.
+    \end{enumerate}
+    \simplebox{As fases não são lineares: equívocos de modelagem são comuns, mesmo entre especialistas, e geram ciclos de revisão.}
+\end{frame}
+
+\begin{frame}{Qualidade da solução e tipos de método}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{alertblock}{\textit{Garbage in, garbage out}}
+                A solução nunca é melhor que os \textbf{dados} e a \textbf{formulação}.
+            \end{alertblock}
+            \begin{itemize}\small
+                \item Um modelo \textbf{mais preciso}, resolvido de forma aproximada, pode ser mais útil que um modelo \textbf{pobre} resolvido de forma exata.
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.46\textwidth}
+            \begin{block}{Métodos de solução}
+                \small
+                \begin{itemize}
+                    \item \textbf{Exato (ótimo):} garante uma solução ótima.
+                    \item \textbf{Heurístico:} gera boa solução (subótima) em tempo razoável, sem garantia de otimalidade.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+    \vspace{0.2cm}
+    \successbox{\small Conhecer a teoria evita o uso equivocado de \textit{softwares}: é preciso saber o que o pacote resolve, com quais hipóteses e limitações.}
+\end{frame}
+
+\begin{frame}{Classes de modelos e capítulos do curso}
+    \centering
+    \footnotesize
+    \begin{tabular}{p{4.1cm}p{5.6cm}c}
+        \toprule
+        \textbf{Classe de modelo} & \textbf{Exemplo típico} & \textbf{Cap.} \\
+        \midrule
+        Otimização linear (\textit{Linear Programming}) & mistura, transporte, produção & 2 \\
+        Otimização discreta (\textit{Integer Programming}) & mochila, roteamento, localização & 3 \\
+        Otimização em redes (\textit{Network Flow}) & caminho mínimo, fluxo máximo & 4 \\
+        Programação dinâmica determinística & lotes, alocação de recursos & 5 \\
+        Programação dinâmica estocástica & estoque com demanda aleatória & 6 \\
+        Teoria de filas & atendimento, manutenção & 7 \\
+        \bottomrule
+    \end{tabular}
+    \par\vspace{0.1cm}
+    {\footnotesize Otimização não linear e simulação também são modelos de PO, fora do escopo deste livro-base.}
+\end{frame}
+
+%% ===========================================================================
+\section[Exemplo MRP]{Exemplo ilustrativo}
+%% ===========================================================================
+
+\begin{frame}{Contexto: sistemas MRP e MRP II}
+    \begin{itemize}
+        \item \textbf{MRP} (\textit{Material Requirements Planning}): define \textbf{quanto} e \textbf{quando} produzir ou comprar componentes a partir da demanda dos itens finais.
+        \item \textbf{MRP II} (\textit{Manufacturing Resource Planning}): expande o MRP com finanças, contabilidade e capacidade.
+    \end{itemize}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Fase I}
+                \small Calcula os lotes nível a nível (itens finais $\rightarrow$ componentes) \textbf{ignorando a capacidade}.
+            \end{block}
+        \end{column}
+        \begin{column}{0.5\textwidth}
+            \begin{alertblock}{Fase II}
+                \small Verifica a capacidade usada; se exceder a disponível, \textbf{volta à Fase I} e altera os planos.
+            \end{alertblock}
+        \end{column}
+    \end{columns}
+    \vspace{0.15cm}
+    \simplebox{\small Esse procedimento iterativo pode demorar muito e \textbf{não garante} encontrar um plano factível --- muito menos ótimo.}
+\end{frame}
+
+\begin{frame}{Dados do exemplo (Seção 1.3)}
+    \begin{columns}[T]
+        \begin{column}{0.45\textwidth}
+            \small
+            \begin{itemize}
+                \item Item final 1 usa \textbf{uma} unidade do componente 2.
+                \item Horizonte: $T=4$ semanas.
+                \item Capacidade: \textbf{80 h/semana}.
+                \item Estoques iniciais nulos.
+                \item Demanda atendida sem atraso.
+            \end{itemize}
+            \centering
+            \begin{tikzpicture}[n/.style={draw=blue_theme, thick, fill=white, rounded corners, minimum width=1.7cm, font=\scriptsize}]
+                \node[n] (a) at (0,0) {Item 1 (final)};
+                \node[n] (b) at (0,-1.2) {Item 2 (comp.)};
+                \draw[-{Stealth}, thick, blue_theme] (b) -- node[right, font=\scriptsize] {1 un.} (a);
+            \end{tikzpicture}
+        \end{column}
+        \begin{column}{0.55\textwidth}
+            \centering
+            \scriptsize
+            \begin{tabular}{cccccccc}
+                \toprule
+                & \multicolumn{4}{c}{$d_{1t}$} & & & \\
+                \cmidrule(lr){2-5}
+                $i$ & $t{=}1$ & $t{=}2$ & $t{=}3$ & $t{=}4$ & $h_i$ & $S_i$ & $a_i$, $c_i$\\
+                \midrule
+                1 & 30 & 25 & 25 & 20 & 25 & 900 & 1 \\
+                2 & -- & -- & -- & -- & 10 & 850 & 1 \\
+                \bottomrule
+            \end{tabular}
+            \vspace{0.2cm}
+            \begin{itemize}\scriptsize
+                \item $d_{1t}$: demanda do item 1 na semana $t$;
+                \item $h_i$: custo unitário de estoque por período;
+                \item $S_i$: custo fixo de produção (\textit{setup});
+                \item $c_i$: custo unitário de produção;
+                \item $a_i$: horas para produzir uma unidade.
+            \end{itemize}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Três aspectos fundamentais da modelagem}
+    \begin{columns}[T]
+        \begin{column}{0.33\textwidth}
+            \begin{block}{Decisões}
+                \small Tamanho dos lotes dos itens 1 e 2 em cada semana (e, como consequência, os estoques).
+            \end{block}
+        \end{column}
+        \begin{column}{0.33\textwidth}
+            \begin{alertblock}{Restrições}
+                \small Capacidade de 80 h por semana e atendimento da demanda sem atraso.
+            \end{alertblock}
+        \end{column}
+        \begin{column}{0.33\textwidth}
+            \begin{exampleblock}{Objetivo}
+                \small Minimizar a soma dos custos de produção (fixo + variável) e de estoque.
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+    \vspace{0.3cm}
+    \begin{itemize}
+        \item \textbf{Dados} (demanda, custos, tempos) $\Rightarrow$ \textbf{parâmetros} do modelo.
+        \item \textbf{Decisões} $\Rightarrow$ \textbf{variáveis de decisão} (\textit{decision variables}).
+        \item \textbf{Exigências operacionais} $\Rightarrow$ \textbf{restrições} (\textit{constraints}).
+        \item \textbf{Critério gerencial/econômico} $\Rightarrow$ \textbf{função objetivo} (\textit{objective function}).
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Índices, variáveis e custo de produção}
+    \textbf{Índices:} itens $i=1,2$; semanas $t=1,2,3,4$.
+    \begin{block}{Variáveis de decisão}
+        \begin{itemize}
+            \item $x_{it}$: quantidade do item $i$ produzida na semana $t$ [unidades];
+            \item $I_{it}$: estoque do item $i$ no final da semana $t$ [unidades].
+        \end{itemize}
+    \end{block}
+    \textbf{Custo de produção} do item $i$ na semana $t$ (com custo fixo):
+    \[
+        K_{it}(x_{it}) =
+        \begin{cases}
+            S_i + c_i\,x_{it}, & \text{se } x_{it} > 0,\\
+            0, & \text{se } x_{it} = 0.
+        \end{cases}
+    \]
+    \alertbox{\small $K_{it}$ é \textbf{descontínua} em $x_{it}=0$: o modelo não é linear. No Capítulo 3 veremos como linearizá-lo com variáveis binárias.}
+\end{frame}
+
+\begin{frame}{Modelo matemático completo}
+    \begin{align*}
+        \text{Minimizar}\quad & \sum_{i=1}^{2}\sum_{t=1}^{4} \big[K_{it}(x_{it}) + h_i\,I_{it}\big] && (1.1)\\
+        \text{sujeito a:}\quad & I_{1t} = I_{1,t-1} + x_{1t} - d_{1t}, && t=1,\dots,4 \quad (1.2)\\
+        & I_{2t} = I_{2,t-1} + x_{2t} - x_{1t}, && t=1,\dots,4 \quad (1.3)\\
+        & a_1 x_{1t} + a_2 x_{2t} \le 80, && t=1,\dots,4 \quad (1.4)\\
+        & x_{it} \ge 0,\; I_{it} \ge 0, && i=1,2;\; t=1,\dots,4 \quad (1.5)
+    \end{align*}
+    com $I_{10}=I_{20}=0$ (estoques iniciais nulos).
+    \begin{itemize}\small
+        \item (1.3): a ``demanda'' do componente é a \textbf{produção do item final} (demanda dependente).
+        \item $I_{it}\ge 0$ impõe atendimento \textbf{sem atraso}.
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Interpretando as restrições de balanço de estoque}
+    \centering
+    \vspace{0.3cm}
+    \begin{tikzpicture}[
+        st/.style={draw=blue_theme, very thick, fill=white, rounded corners, minimum width=2.4cm, minimum height=1cm, align=center, font=\small},
+        arr/.style={-{Stealth[length=2.5mm]}, very thick}]
+        \node[st] (a) at (0,0) {Estoque\\$I_{1,t-1}$};
+        \node[st, minimum width=3cm] (b) at (4.6,0) {Semana $t$};
+        \node[st] (c) at (9.2,0) {Estoque\\$I_{1t}$};
+        \draw[arr, blue_theme] (a) -- (b);
+        \draw[arr, blue_theme] (b) -- (c);
+        \draw[arr, green_ufc] (4.6,1.25) node[above, font=\small] {produção $x_{1t}$} -- (b);
+        \draw[arr, red] (b) -- (4.6,-1.25) node[below, font=\small] {demanda $d_{1t}$};
+    \end{tikzpicture}
+    \vspace{0.2cm}
+    \begin{itemize}
+        \item \textbf{Conservação:} o que entra (estoque anterior + produção) = o que sai (demanda + estoque final).
+        \item \textbf{Capacidade (1.4):} $x_{1t}$ e $x_{2t}$ \textbf{competem} pelas mesmas 80 h: as decisões são interdependentes.
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Solução factível, solução ótima e métodos}
+    \begin{block}{Definições}
+        \begin{itemize}
+            \item \textbf{Solução factível (viável):} valores das variáveis que satisfazem \textbf{todas} as restrições (\textit{feasible solution}).
+            \item \textbf{Solução ótima:} solução factível que minimiza a função objetivo (\textit{optimal solution}); pode haver ótimos múltiplos, todos com o mesmo valor.
+            \item \textbf{Método exato:} gera uma solução ótima.
+            \item \textbf{Método heurístico:} gera uma boa solução, sem garantia de otimalidade.
+        \end{itemize}
+    \end{block}
+    \simplebox{\small As Fases I e II do MRP formam um procedimento para tentar obter uma solução \textbf{factível}, não necessariamente ótima.}
+\end{frame}
+
+\begin{frame}{Linearização do custo fixo (prévia do Capítulo 3)}
+    \small
+    Introduzimos $y_{it}\in\{0,1\}$: $y_{it}=1$ se há preparação do item $i$ na semana $t$.
+    \begin{align*}
+        \text{Minimizar}\quad & \sum_{i=1}^{2}\sum_{t=1}^{4}\big(S_i\,y_{it} + c_i\,x_{it} + h_i\,I_{it}\big)\\
+        \text{sujeito a:}\quad & \text{(1.2), (1.3), (1.4), (1.5)}\\
+        & x_{it} \le 80\,y_{it}, \qquad y_{it}\in\{0,1\}, \qquad i=1,2;\; t=1,\dots,4.
+    \end{align*}
+    \begin{itemize}\small
+        \item Se $y_{it}=0$, então $x_{it}=0$ e não se paga $S_i$.
+        \item Se $x_{it}>0$, obrigatoriamente $y_{it}=1$ e paga-se $S_i$.
+        \item 80 é um limitante válido: nenhum item usa mais que a capacidade semanal.
+    \end{itemize}
+    \alertbox{\small Modelo linear inteiro misto (\textit{Mixed-Integer Linear Programming}): resolvido de forma exata por \textit{branch-and-bound} (Cap. 3).}
+\end{frame}
+
+\begin{frame}{Planos extremos: avaliando intuições}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Plano lote a lote}
+                \small Produzir em cada semana exatamente a demanda:
+                \begin{itemize}
+                    \item $x_{1t}=x_{2t}=d_{1t}$; horas: 60, 50, 50, 40 \checkmark
+                    \item \textit{Setups}: $4\cdot900+4\cdot850 = 7000$
+                    \item Variável: $100+100=200$; estoque: 0
+                    \item \textbf{Custo: 7200} (factível)
+                \end{itemize}
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.5\textwidth}
+            \begin{alertblock}{Produzir tudo na semana 1}
+                \small
+                \begin{itemize}
+                    \item $x_{11}=x_{21}=100$ unidades.
+                    \item Horas na semana 1: $100+100 = 200 > 80$.
+                    \item \textbf{Infactível}: viola (1.4).
+                \end{itemize}
+            \end{alertblock}
+        \end{column}
+    \end{columns}
+    \vspace{0.2cm}
+    \simplebox{\small O melhor plano deve equilibrar \textit{setups} e estoques \textbf{respeitando a capacidade} --- decisões intermediárias.}
+\end{frame}
+
+\begin{frame}{O que a Fase I do MRP faria? (resolução própria)}
+    Resolvendo o modelo \textbf{sem} a restrição de capacidade (1.4):
+    \begin{center}
+        \small
+        \begin{tabular}{lcccc}
+            \toprule
+            Semana $t$ & 1 & 2 & 3 & 4\\
+            \midrule
+            $x_{1t}$ (item 1) & 55 & 0 & 45 & 0\\
+            $x_{2t}$ (item 2) & 55 & 0 & 45 & 0\\
+            Horas usadas & \textcolor{red}{\textbf{110}} & 0 & 90 & 0\\
+            \bottomrule
+        \end{tabular}
+    \end{center}
+    \begin{itemize}
+        \item Custo ``ótimo'' sem capacidade: $3500 + 200 + 1125 = \mathbf{4825}$.
+        \item Mas usa 110 h e 90 h nas semanas 1 e 3 (limite 80 h): \textbf{infactível}.
+        \item A Fase II detectaria a violação e exigiria replanejamento por tentativa e erro.
+    \end{itemize}
+    \alertbox{\small Ignorar a capacidade gera um plano barato no papel e impossível no chão de fábrica.}
+\end{frame}
+
+\begin{frame}{Solução ótima com capacidade (resolução própria)}
+    \begin{center}
+        \small
+        \begin{tabular}{lcccc}
+            \toprule
+            Semana $t$ & 1 & 2 & 3 & 4\\
+            \midrule
+            $x_{1t}$ (item 1) & 30 & 25 & 45 & 0\\
+            $I_{1t}$ & 0 & 0 & 20 & 0\\
+            $x_{2t}$ (item 2) & 45 & 55 & 0 & 0\\
+            $I_{2t}$ & 15 & 45 & 0 & 0\\
+            Horas usadas (de 80) & 75 & \textbf{80} & 45 & 0\\
+            \bottomrule
+        \end{tabular}
+    \end{center}
+    \begin{itemize}\small
+        \item \textit{Setups}: $3\cdot900 + 2\cdot850 = 4400$; variável: 200.
+        \item Estoque: $25\cdot20 + 10\cdot(15+45) = 500 + 600 = 1100$.
+        \item \textbf{Custo ótimo: 5700} \;(economia de 1500, ou 20,8\%, frente ao lote a lote).
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Interpretação gerencial da solução}
+    \small
+    \begin{itemize}
+        \item \textbf{Viável:} todas as demandas atendidas sem atraso; capacidade respeitada em todas as semanas.
+        \item \textbf{Restrição ativa:} capacidade da semana 2 (80 h usadas de 80).
+        \item \textbf{Quem é antecipado?} O \textbf{componente} (estocar custa 10) é produzido antes; o item final (estocar custa 25) é produzido o mais tarde possível.
+        \item \textbf{\textit{Trade-off}:} trocar um \textit{setup} de 850--900 por algumas unidades em estoque compensa.
+        \item \textbf{Sensibilidade:} se $h_2$ aumentar ou a capacidade cair, o plano muda --- tema da análise de sensibilidade (Cap. 2).
+    \end{itemize}
+    \successbox{\small O modelo não ``manda'' produzir: ele mostra ao gestor o plano de menor custo e \textbf{por que} ele é melhor.}
+\end{frame}
+
+\begin{frame}[fragile]{Implementação complementar em Python (PuLP)}
+\begin{lstlisting}[language=Python, basicstyle=\ttfamily\tiny]
+import pulp
+T, I = [1, 2, 3, 4], [1, 2]
+d = {1: 30, 2: 25, 3: 25, 4: 20}            # demanda do item 1
+h, S = {1: 25, 2: 10}, {1: 900, 2: 850}     # estoque e setup
+c, a = {1: 1, 2: 1}, {1: 1, 2: 1}           # custo e horas/unid.
+m = pulp.LpProblem("MRP", pulp.LpMinimize)
+x = pulp.LpVariable.dicts("x", (I, T), lowBound=0)
+E = pulp.LpVariable.dicts("I", (I, T), lowBound=0)
+y = pulp.LpVariable.dicts("y", (I, T), cat="Binary")
+m += pulp.lpSum(S[i]*y[i][t] + c[i]*x[i][t] + h[i]*E[i][t]
+                for i in I for t in T)
+for t in T:
+    a1 = E[1][t-1] if t > 1 else 0          # I_10 = 0
+    a2 = E[2][t-1] if t > 1 else 0          # I_20 = 0
+    m += E[1][t] == a1 + x[1][t] - d[t]     # (1.2)
+    m += E[2][t] == a2 + x[2][t] - x[1][t]  # (1.3)
+    m += a[1]*x[1][t] + a[2]*x[2][t] <= 80  # (1.4)
+    for i in I:
+        m += x[i][t] <= 80*y[i][t]          # liga setup
+m.solve()
+print(pulp.LpStatus[m.status], pulp.value(m.objective))  # Optimal 5700
+\end{lstlisting}
+\end{frame}
+
+\begin{frame}{Lendo o código}
+    \small
+    \begin{itemize}
+        \item \textbf{Entradas:} dicionários com demanda, custos e tempos (parâmetros).
+        \item \textbf{Variáveis:} \texttt{x} (produção), \texttt{I} (estoque), \texttt{y} (binária de \textit{setup}).
+        \item \textbf{Objetivo:} soma de custo fixo, variável e de estoque.
+        \item \textbf{Restrições:} balanços (1.2)--(1.3), capacidade (1.4) e ligação $x\le 80y$.
+        \item \textbf{Método:} o PuLP chama o \textit{solver} CBC (\textit{branch-and-bound} + planos de corte).
+        \item \textbf{Saída:} status \texttt{Optimal} e custo 5700; os valores são lidos com \texttt{x[i][t].varValue}.
+    \end{itemize}
+    \alertbox{\small O código é só a última etapa: sem um modelo correto, o \textit{solver} resolve com precisão o problema errado.}
+\end{frame}
+
+%% ===========================================================================
+\section[Livro]{Organização do livro}
+%% ===========================================================================
+
+\begin{frame}{Organização do livro (Seção 1.4)}
+    \centering
+    \begin{tikzpicture}[
+        ch/.style={draw=blue_theme, very thick, rounded corners, fill=white, minimum width=3.6cm, minimum height=0.85cm, align=center, font=\scriptsize},
+        arr/.style={-{Stealth[length=2mm]}, thick, blue_theme}]
+        \node[ch, fill=yellow!40] (c1) at (0,0) {\textbf{Cap. 1}\\Introdução};
+        \node[ch] (c2) at (4.4,1.3) {\textbf{Cap. 2}\\Otimização linear};
+        \node[ch] (c3) at (4.4,0) {\textbf{Cap. 3}\\Otimização discreta};
+        \node[ch] (c4) at (4.4,-1.3) {\textbf{Cap. 4}\\Otimização em redes};
+        \node[ch] (c5) at (8.9,1.3) {\textbf{Cap. 5}\\PD determinística};
+        \node[ch] (c6) at (8.9,0) {\textbf{Cap. 6}\\PD estocástica};
+        \node[ch] (c7) at (8.9,-1.3) {\textbf{Cap. 7}\\Filas e otimização};
+        \draw[arr] (c1) -- (c2.west); \draw[arr] (c1) -- (c3.west); \draw[arr] (c1) -- (c4.west);
+        \draw[arr] (c2) -- (c3); \draw[arr] (c3) -- (c4);
+        \draw[arr] (c2.east) -- (c5.west); \draw[arr] (c5) -- (c6); \draw[arr] (c6) -- (c7);
+    \end{tikzpicture}
+    \vspace{0.2cm}
+    \begin{itemize}\small
+        \item Caps. 2--4: \textbf{programação matemática} (linear, inteira e em redes).
+        \item Caps. 5--6: decisões em \textbf{estágios}, com e sem incerteza.
+        \item Cap. 7: \textbf{congestionamento} e desempenho de sistemas de atendimento.
+    \end{itemize}
+\end{frame}
+
+\section[Limitações]{Limitações}
+
+\begin{frame}{Limitações e cuidados na prática}
+    \begin{itemize}
+        \item O modelo representa apenas os aspectos \textbf{quantificáveis}; fatores intangíveis (comportamento humano, política, ergonomia) também pesam na decisão.
+        \item \textbf{Hipóteses} do exemplo: demanda conhecida, sem atrasos, tempos determinísticos, sem tempo de preparação, um único recurso.
+        \item \textbf{Dados} incertos ou mal medidos comprometem a solução.
+        \item \textbf{Validação:} testar o modelo em cenários alternativos (demanda, custos) e comparar com a realidade.
+    \end{itemize}
+    \alertbox{Modelos \textbf{não substituem} tomadores de decisão: eles apoiam a decisão.}
+\end{frame}
+
+%% ===========================================================================
+\section{Síntese}
+%% ===========================================================================
+
+\begin{frame}{Síntese: pontos-chave}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Conceitos}
+                \small
+                \begin{itemize}
+                    \item PO: enfoque científico para decidir.
+                    \item Ciclo: formulação, dedução, interpretação, avaliação.
+                    \item Cinco fases de um estudo de PO.
+                    \item Exato $\times$ heurístico.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Modelagem}
+                \small
+                \begin{itemize}
+                    \item Decisões $\rightarrow$ variáveis.
+                    \item Exigências $\rightarrow$ restrições.
+                    \item Critério $\rightarrow$ função objetivo.
+                    \item Factível $\neq$ ótimo.
+                \end{itemize}
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+    \vspace{0.2cm}
+    \successbox{\small No exemplo MRP, o modelo com capacidade encontrou um plano de custo 5700, factível e 20,8\% mais barato que o lote a lote, algo que a lógica MRP em duas fases não garante.}
+\end{frame}
+
+\begin{frame}{Roteiro de estudo}
+    \small
+    \begin{itemize}
+        \item \textbf{Leitura:} Arenales et al. (2011), Capítulo 1, Seções 1.1--1.4; revisar a Figura 1.1 (processo de modelagem) e o modelo (1.1)--(1.5).
+        \item \textbf{Conceitos para dominar:} variável de decisão, parâmetro, restrição, função objetivo, solução factível e ótima.
+        \item \textbf{Prática de modelagem:}
+        \begin{itemize}
+            \item reescreva o modelo para 3 itens e 6 semanas;
+            \item inclua horas extras com custo unitário e limite semanal;
+            \item permita atraso de demanda (\textit{backlog}) com penalidade.
+        \end{itemize}
+        \item \textbf{Computacional:} rode o código PuLP, varie a capacidade (60, 70, 100 h) e observe o custo ótimo.
+        \item O Capítulo 1 não traz lista de exercícios; os exercícios começam na Seção 2.12.
+    \end{itemize}
+\end{frame}
+
+%% ---------------------------------------------------------------------------
+% Reference frames
+\section{Referências}
+
+\begin{frame}[allowframebreaks]
+    \frametitle{Referências}
+    \nocite{hillier2013,taha2008,winston2004,mitchell2011pulp}
+    \printbibliography[heading=none]
+\end{frame}
+
+%% ---------------------------------------------------------------------------
+% Final frame
+\section{Fim}
+\begin{frame}{}
+    \centering
+    \huge{\textbf{\example{Obrigado(a) pela Atenção!}}}
+
+    \vspace{1cm}
+
+    \Large{\textbf{Contato:}}
+    \newline
+    \vspace*{0.5cm}
+    \large{\email{julio.peixoto@unifor.br}}
+\end{frame}
+
+\end{document}

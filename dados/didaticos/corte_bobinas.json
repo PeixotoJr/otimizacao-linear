@@ -1,0 +1,49 @@
+{
+  "descricao": "Corte de bobinas-mestre de 1 m (1 t) em sub-bobinas de 0,45 m e 0,27 m.",
+  "origem": "Criada para o curso (exemplo didático).",
+  "topicos": [
+    "T02",
+    "T11"
+  ],
+  "unidades": {
+    "largura": "m",
+    "demanda": "t",
+    "variaveis": "t de bobinas-mestre por padrão"
+  },
+  "largura_mestre": 1.0,
+  "itens": [
+    {
+      "nome": "A",
+      "largura": 0.45,
+      "demanda": 90
+    },
+    {
+      "nome": "B",
+      "largura": 0.27,
+      "demanda": 120
+    }
+  ],
+  "padroes": [
+    {
+      "nome": "P1",
+      "quantidades": [
+        2,
+        0
+      ]
+    },
+    {
+      "nome": "P2",
+      "quantidades": [
+        1,
+        2
+      ]
+    },
+    {
+      "nome": "P3",
+      "quantidades": [
+        0,
+        3
+      ]
+    }
+  ]
+}

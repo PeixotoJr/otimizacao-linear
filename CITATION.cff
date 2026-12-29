@@ -1,0 +1,37 @@
+cff-version: 1.2.0
+message: "Se você usar este material, cite-o como indicado abaixo."
+type: software
+title: "Otimização Linear: material didático, códigos e laboratórios interativos"
+abstract: >-
+  Material didático, slides, códigos em Python, instâncias e laboratórios
+  interativos da disciplina Otimização Linear (Universidade de Fortaleza),
+  baseada em Arenales et al., Pesquisa Operacional para Cursos de Engenharia (2011).
+authors:
+  - family-names: Peixoto
+    given-names: Júlio
+    email: julio.peixoto@unifor.br
+    affiliation: Universidade de Fortaleza
+version: 0.1.0
+date-released: 2026-12-28
+license: MIT
+keywords:
+  - otimização linear
+  - pesquisa operacional
+  - método simplex
+  - dualidade
+  - ensino de engenharia
+references:
+  - type: book
+    title: "Pesquisa Operacional para Cursos de Engenharia"
+    authors:
+      - family-names: Arenales
+        given-names: Marcos
+      - family-names: Armentano
+        given-names: Vinícius
+      - family-names: Morabito
+        given-names: Reinaldo
+      - family-names: Yanasse
+        given-names: Horacio
+    publisher:
+      name: "Elsevier: ABEPRO"
+    year: 2011

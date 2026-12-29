@@ -1,0 +1,14 @@
+INFO - This is Biber 2.19
+INFO - Logfile is 'cap02/cap02_otimizacao_linear.blg'
+INFO - Reading 'cap02/cap02_otimizacao_linear.bcf'
+INFO - Found 5 citekeys in bib section 0
+INFO - Processing section 0
+INFO - Looking for bibtex file 'libs/referencias_po.bib' for section 0
+INFO - LaTeX decoding ...
+INFO - Found BibTeX data source 'libs/referencias_po.bib'
+INFO - Overriding locale 'pt-BR' defaults 'variable = shifted' with 'variable = non-ignorable'
+INFO - Overriding locale 'pt-BR' defaults 'normalization = NFD' with 'normalization = prenormalized'
+INFO - Sorting list 'none/global//global/global' of type 'entry' with template 'none' and locale 'pt-BR'
+INFO - No sort tailoring available for locale 'pt-BR'
+INFO - Writing 'cap02/cap02_otimizacao_linear.bbl' with encoding 'UTF-8'
+INFO - Output to cap02/cap02_otimizacao_linear.bbl

@@ -1,0 +1,37 @@
+{
+  "descricao": "Ração de custo mínimo com milho, farelo de soja e farelo de trigo; proteína mínima e fibra máxima.",
+  "origem": "Criada para o curso (exemplo didático).",
+  "topicos": [
+    "T02"
+  ],
+  "unidades": {
+    "custo": "R$/kg",
+    "proteina": "fração (kg/kg)",
+    "fibra": "fração (kg/kg)",
+    "variaveis": "kg de ingrediente por kg de ração"
+  },
+  "ingredientes": [
+    {
+      "nome": "milho",
+      "custo": 0.8,
+      "proteina": 0.09,
+      "fibra": 0.02
+    },
+    {
+      "nome": "soja",
+      "custo": 1.6,
+      "proteina": 0.45,
+      "fibra": 0.06
+    },
+    {
+      "nome": "farelo",
+      "custo": 0.6,
+      "proteina": 0.16,
+      "fibra": 0.1
+    }
+  ],
+  "requisitos": {
+    "proteina_min": 0.2,
+    "fibra_max": 0.05
+  }
+}

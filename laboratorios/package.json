@@ -1,0 +1,16 @@
+{
+  "name": "otimizacao-linear-laboratorios",
+  "private": true,
+  "type": "module",
+  "description": "Laboratórios interativos da disciplina Otimização Linear (sem dependências em tempo de execução).",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test testes/*.test.js",
+    "lint": "eslint ."
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "eslint": "10.17.0",
+    "globals": "17.15.1"
+  }
+}

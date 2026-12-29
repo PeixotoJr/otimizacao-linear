@@ -1,0 +1,61 @@
+# Workflow 1 — Validação Python: estilo, exemplos, notebooks e testes
+# (unitários, algoritmos didáticos × HiGHS/NetworkX, reprodutibilidade, validação).
+name: Validação Python
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: python-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  testes:
+    name: Python ${{ matrix.python }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.13"]   # versão mínima da disciplina e a mais recente testada
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Instalar dependências (versões fixadas)
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install -e . --no-deps
+          pip check
+
+      - name: Estilo (ruff)
+        run: ruff check --output-format=github .
+
+      - name: Executar os exemplos dos 16 tópicos
+        run: bash scripts/executar-exemplos.sh
+
+      - name: Executar os notebooks (nbmake)
+        run: pytest --nbmake --nbmake-timeout=300 -p no:cacheprovider python/topicos/*/exemplo.ipynb
+
+      - name: Testes (unitários, algoritmos, reprodutibilidade, validação)
+        run: pytest -m "not lento" -ra --junitxml=relatorio-pytest.xml
+
+      - name: Guardar relatório dos testes
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: relatorio-pytest-py${{ matrix.python }}
+          path: relatorio-pytest.xml
+          if-no-files-found: ignore
