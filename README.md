@@ -1,12 +1,19 @@
 # Otimização Linear
 
+[![Validação Python](https://github.com/PeixotoJr/otimizacao-linear/actions/workflows/test-python.yml/badge.svg)](https://github.com/PeixotoJr/otimizacao-linear/actions/workflows/test-python.yml)
+[![Compilação LaTeX](https://github.com/PeixotoJr/otimizacao-linear/actions/workflows/build-beamer.yml/badge.svg)](https://github.com/PeixotoJr/otimizacao-linear/actions/workflows/build-beamer.yml)
+[![Validação dos laboratórios](https://github.com/PeixotoJr/otimizacao-linear/actions/workflows/test-laboratorios.yml/badge.svg)](https://github.com/PeixotoJr/otimizacao-linear/actions/workflows/test-laboratorios.yml)
+[![Publicação do portal](https://github.com/PeixotoJr/otimizacao-linear/actions/workflows/deploy-pages.yml/badge.svg)](https://github.com/PeixotoJr/otimizacao-linear/actions/workflows/deploy-pages.yml)
+
+**Portal da disciplina:** <https://peixotojr.github.io/otimizacao-linear/>
+
 **Universidade de Fortaleza (UNIFOR)** · Prof. Me. Júlio Peixoto · julio.peixoto@unifor.br
 
 > *Da decisão ao modelo: aprendendo a formular, resolver e interpretar problemas de otimização.*
 
 Material didático, slides, códigos em Python, instâncias e laboratórios interativos da disciplina **Otimização Linear**, baseada em ARENALES, M.; ARMENTANO, V.; MORABITO, R.; YANASSE, H. *Pesquisa Operacional para Cursos de Engenharia* (Elsevier: ABEPRO, 2011).
 
-> **Situação do projeto:** Fases 1 (estruturação), 2 (migração dos artefatos), 3 (portal e laboratórios), 4 (automação) e 5 (validação) concluídas: slides dos Caps. 1 a 4, pacote `otimizacao`, um exemplo executável por tópico, instâncias didáticas, exercícios com gabarito verificado, portal gerado a partir do repositório e 10 de 18 laboratórios interativos. Quatro workflows do GitHub Actions prontos e validados localmente; a publicação depende de acesso à conta GitHub ([docs/publicacao.md](docs/publicacao.md)). Relatório final, pendências e limitações em [docs/entrega-final.md](docs/entrega-final.md).
+> **Situação do projeto:** Fases 1 (estruturação), 2 (migração dos artefatos), 3 (portal e laboratórios), 4 (automação) e 5 (validação) concluídas: slides dos Caps. 1 a 4, pacote `otimizacao`, um exemplo executável por tópico, instâncias didáticas, exercícios com gabarito verificado, portal gerado a partir do repositório e 10 de 18 laboratórios interativos. Repositório publicado em `PeixotoJr/otimizacao-linear`, com os quatro workflows do GitHub Actions em execução e o portal em <https://peixotojr.github.io/otimizacao-linear/>. Relatório final, pendências e limitações em [docs/entrega-final.md](docs/entrega-final.md).
 
 ## Descrição
 
@@ -150,7 +157,7 @@ python scripts/construir_site.py          # gera _site/ (não versionado)
 python -m http.server 8000 -d _site       # abra http://localhost:8000
 ```
 
-O workflow `deploy-pages.yml` publica o portal no GitHub Pages a cada atualização da branch `main`. **O repositório ainda não foi publicado**, por isso não há URL pública; os passos estão em [docs/publicacao.md](docs/publicacao.md).
+O workflow `deploy-pages.yml` publica o portal no GitHub Pages a cada atualização da branch `main`. Portal publicado em <https://peixotojr.github.io/otimizacao-linear/> (desde 29/12/2026). Detalhes da publicação e da configuração em [docs/publicacao.md](docs/publicacao.md).
 
 ## Integração contínua
 
@@ -161,7 +168,7 @@ O workflow `deploy-pages.yml` publica o portal no GitHub Pages a cada atualizaç
 | [`test-laboratorios.yml`](.github/workflows/test-laboratorios.yml) | ESLint, núcleo JS × referências do Python, testes de interface no Chromium |
 | [`deploy-pages.yml`](.github/workflows/deploy-pages.yml) | gera, valida e publica o portal |
 
-Os workflows foram validados com `actionlint` e executados localmente em ambiente limpo; ainda não rodaram no GitHub.
+Os workflows também foram validados com `actionlint` e executados localmente em ambiente limpo antes da publicação.
 
 ## Documentação
 

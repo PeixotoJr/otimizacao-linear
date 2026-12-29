@@ -80,18 +80,20 @@ Execução de 29/12/2026, Python 3.13, com Chrome para os testes de navegador e 
 
 ## 7. GitHub Actions
 
-| Workflow | Situação |
-|---|---|
-| `test-python.yml` | pronto; validado com `actionlint`, `shellcheck` e `yamllint`; simulado localmente em cópia limpa (Python 3.11 e 3.13): aprovado |
-| `build-beamer.yml` | pronto; simulado: aprovado (os 9 pacotes `apt` conferidos com `dpkg`) |
-| `test-laboratorios.yml` | pronto; simulado: aprovado (Chromium substituído pelo Chrome local) |
-| `deploy-pages.yml` | pronto; simulado até o artefato do Pages: aprovado |
+Primeira execução real, no *push* do commit inicial (`22cd800`, 29/12/2026):
 
-**Nenhum workflow rodou no GitHub**: a sessão não tem acesso autenticado à conta. Não foram verificadas a existência das versões das ações nem a instalação de pacotes e do Chromium num runner novo.
+| Workflow | Resultado |
+|---|---|
+| `test-python.yml` | aprovado (Python 3.11 e 3.13) |
+| `build-beamer.yml` | aprovado (4 decks, modo estrito; PDFs como artefato) |
+| `deploy-pages.yml` | aprovado (portal construído, validado e publicado) |
+| `test-laboratorios.yml` | **reprovado em 1 de 12 testes de interface**: no Chromium do GitHub, com fontes mais largas que as do ambiente local, a página do laboratório de sensibilidade ficava com 410 px a 390 px de tela (tabelas do relatório sem contêiner rolável). Corrigido no commit seguinte; agora todas as páginas cabem até em 340 px |
+
+Antes da publicação, os workflows também foram validados com `actionlint`, `shellcheck` e `yamllint` e simulados localmente em cópia limpa. O Dependabot abriu, na primeira execução, 5 *pull requests* atualizando ações (`checkout` 5→7, `upload-artifact` 4→7, `configure-pages` 5→6, `upload-pages-artifact` 4→5, `deploy-pages` 4→5), que aguardam revisão.
 
 ## 8. GitHub Pages
 
-**Não publicado.** Não há repositório no GitHub nem URL do portal. O portal foi gerado e verificado localmente (86 páginas, 0 problemas de links ou estrutura, 0 páginas que rolam na horizontal a 390 px). Passos de publicação: [publicacao.md](publicacao.md).
+**Publicado** em <https://peixotojr.github.io/otimizacao-linear/> (repositório público `PeixotoJr/otimizacao-linear`). A URL foi informada pelo próprio job de implantação. Conferido após a publicação: página inicial (título, subtítulo e as 11 áreas) e página do T08 (faixa do livro corrigida, PDF do deck, notebook, Colab, Binder e laboratório). Antes da publicação, o portal foi verificado localmente (86 páginas, 0 problemas de links ou estrutura).
 
 ## 9. Instruções de atualização
 
@@ -101,8 +103,8 @@ Como acrescentar um tópico, slides, um exercício, uma instância ou um laborat
 
 | Pendência | Situação |
 |---|---|
-| Publicação no GitHub, primeira execução real dos workflows, ativação do Pages, URL real no README | depende de acesso à conta ([publicacao.md](publicacao.md)) |
-| Botões do Colab | após a publicação: preencher `site/config.json` e regenerar os notebooks |
+| Revisar os 5 *pull requests* do Dependabot (atualização das ações) | abertos em 29/12/2026 |
+| Testar o Binder e o Colab a partir do portal publicado | não verificados (a primeira montagem do Binder demora) |
 | Notas de aula dos 16 tópicos | não iniciadas (pastas `aulas/*/t*/notas-de-aula/` vazias) |
 | 8 laboratórios | construtor de modelos, forma padrão, metas, dualidade, jogos, relaxação e arredondamento, cortes de Gomory, simplex para redes (o cálculo de Gomory já está no núcleo) |
 | Deck-síntese (1 slide por tópico) | não iniciado |

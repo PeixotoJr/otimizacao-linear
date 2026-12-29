@@ -1,6 +1,10 @@
 # Publicação no GitHub e no GitHub Pages
 
-Este guia leva o repositório preparado localmente até o portal publicado. Até a Fase 4 o projeto **não foi publicado**: não há repositório criado, nenhum workflow rodou no GitHub e não existe URL pública. Os passos abaixo foram escritos para quem tem acesso à conta; onde aparece `<dono>`, use o usuário ou a organização reais.
+Este guia registra como o repositório foi publicado e serve de roteiro para publicar uma cópia (outra conta, outro semestre).
+
+> **Situação:** publicado em 29/12/2026 em [`PeixotoJr/otimizacao-linear`](https://github.com/PeixotoJr/otimizacao-linear) (público), com o GitHub Pages ativado (*Source: GitHub Actions*). Portal: <https://peixotojr.github.io/otimizacao-linear/>. `site/config.json` já aponta para o repositório e os notebooks têm a célula do Colab (passo 5 concluído).
+
+Onde aparece `<dono>`, use o usuário ou a organização reais.
 
 ## 1. Antes do primeiro *commit*
 

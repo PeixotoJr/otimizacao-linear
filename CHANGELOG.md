@@ -4,6 +4,13 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 
 ## [Não lançado]
 
+### Publicação (29/12/2026)
+
+- Repositório público `PeixotoJr/otimizacao-linear` criado e enviado (commit inicial `22cd800`); GitHub Pages ativado. Portal: <https://peixotojr.github.io/otimizacao-linear/>.
+- `site/config.json` aponta para o repositório; notebooks regenerados com a célula do Google Colab.
+- Primeira execução real dos workflows: Python, LaTeX e Pages aprovados; laboratórios reprovados em 1 teste (largura de `sensibilidade` no Chromium do GitHub), **corrigido**: as tabelas do relatório agora ficam em contêiner rolável.
+- README com a URL do portal e os selos dos workflows.
+
 ### Fase 5 — Validação (29/12/2026)
 
 #### Verificado

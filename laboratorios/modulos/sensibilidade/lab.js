@@ -110,7 +110,8 @@ function atualizar() {
     const tr = tb2.insertRow();
     [`x${j + 1}`, num(atual.c[j]), String(s.x[j]), `[${fx(f.min)}, ${fx(f.max)}]`].forEach((v) => { tr.insertCell().textContent = v; });
   });
-  $("relatorio").replaceChildren(t, t2);
+  const rolavel = (tab) => Object.assign(document.createElement("div"), { className: "tabela-rolavel" }).appendChild(tab).parentNode;
+  $("relatorio").replaceChildren(rolavel(t), rolavel(t2));
   res.className = "resultado otimo";
   res.innerHTML = `<h3>Interpretação</h3><p>${s.sombra.map((v, i) => (v.zero ? `R${i + 1} tem folga ${s.folgas[i]}: mais recurso não aumenta z.` : `Cada unidade a mais em R${i + 1} muda z em ${v}, enquanto b${i + 1} ficar em [${fx(s.rhs[i].min)}, ${fx(s.rhs[i].max)}].`)).join(" ")} Fora da faixa, a base muda e é preciso resolver de novo.</p>`;
 }
